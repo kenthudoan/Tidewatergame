@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Rustic Survival theme — warm wood plates + aged paper cards.
+   Loaded after ui.css. The shared plate skin (.tw-glass) already carries the
+   wood treatment and re-scoped palette vars; this file handles the pieces
+   that need a different surface (paper) or that inject their own styles
+   later at runtime, so selectors carry an extra class for specificity.
+   ========================================================================== */
+
+/* ── aged paper: inventory, fish stand / shop, NPC subtitle ─────────────── */
+.tw-root .gm-panel.tw-glass,
+.tw-root .gm-talk.tw-glass {
+	--tw-ink: #38271a;
+	--tw-ink-2: rgba(56, 39, 26, 0.82);
+	--tw-ink-3: rgba(56, 39, 26, 0.58);
+	--tw-ink-4: rgba(56, 39, 26, 0.36);
+	--tw-aqua: #8a5a28;
+	--tw-aqua-rgb: 138, 90, 40;
+	--tw-sun: #9a6524;
+	--tw-sun-rgb: 154, 101, 36;
+	--tw-coral: #b04a36;
+	--tw-fill: #e6d5aa;
+	--tw-fill-2: #d5c08e;
+	--tw-line: rgba(96, 64, 32, 0.38);
+	--tw-line-2: rgba(96, 64, 32, 0.55);
+	--tw-scroll-thumb: rgba(138, 90, 40, 0.45);
+	--tw-scroll-thumb-hover: rgba(120, 74, 30, 0.75);
+	background:
+		radial-gradient(130% 90% at 50% 0%, rgba(255, 250, 230, 0.55), transparent 55%),
+		repeating-linear-gradient(0deg, rgba(122, 88, 44, 0.05) 0 1px, transparent 1px 4px),
+		linear-gradient(180deg, #ecdfb9 0%, #ddc99c 100%);
+	border: 1px solid #8f6f45;
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 248, 226, 0.5),
+		inset 0 0 34px rgba(122, 84, 38, 0.16),
+		0 14px 34px rgba(10, 6, 3, 0.45);
+}
+
+/* a strip of tape holding the big paper cards to the world */
+.tw-root .gm-panel.tw-glass::before {
+	content: '';
+	position: absolute;
+	top: -10px;
+	left: 50%;
+	width: 92px;
+	height: 22px;
+	transform: translateX(-50%) rotate(-1.6deg);
+	background: linear-gradient(180deg, rgba(216, 190, 138, 0.78), rgba(196, 168, 116, 0.62));
+	border-left: 1px dashed rgba(120, 90, 50, 0.4);
+	border-right: 1px dashed rgba(120, 90, 50, 0.4);
+	box-shadow: 0 2px 5px rgba(20, 12, 4, 0.28);
+	pointer-events: none;
+}
+
+/* paper interior details */
+.tw-root .gm-panel.tw-glass h2 {
+	font-family: 'Permanent Marker', 'Iowan Old Style', Georgia, serif;
+	font-weight: 400;
+	font-size: calc(19 * var(--tw-u));
+	letter-spacing: 0.01em;
+	color: #4a3018;
+}
+.tw-root .gm-panel.tw-glass .gm-sub { color: rgba(56, 39, 26, 0.62); }
+.tw-root .gm-panel.tw-glass .gm-kg,
+.tw-root .gm-panel.tw-glass .gm-val,
+.tw-root .gm-panel.tw-glass .gm-row .gm-cm,
+.tw-root .gm-panel.tw-glass .gm-have { color: rgba(56, 39, 26, 0.62); }
+.tw-root .gm-panel.tw-glass .gm-val { color: #8a4f1c; }
+.tw-root .gm-panel.tw-glass small { color: #7a5a30; }
+.tw-root .gm-panel.tw-glass .gm-empty { color: rgba(56, 39, 26, 0.5); }
+
+/* the fullscreen catch card is a backdrop, not a plate — drop the wood */
+.tw-root .gm-catch.tw-glass {
+	background: none;
+	border: 0;
+	box-shadow: none;
+}
+
+/* catch-card stat blocks read as small paper tags now */
+.tw-root .gm-stat {
+	background:
+		radial-gradient(120% 100% at 50% 0%, rgba(255, 250, 230, 0.6), transparent 60%),
+		linear-gradient(180deg, #ecdfb9 0%, #d9c38f 100%);
+	border: 1px solid #8f6f45;
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 248, 226, 0.45),
+		0 10px 26px rgba(0, 0, 0, 0.4);
+}
+.tw-root .gm-stat span { color: #8a5a28; }
+.tw-root .gm-stat b { color: #3a2412; }
+.tw-root .gm-stat b small,
+.tw-root .gm-stat i { color: rgba(58, 36, 18, 0.6); }
+.tw-root .gm-stat.is-value b { color: #9a5f16; }
+
+/* ── wood-scope extras ──────────────────────────────────────────────────── */
+.tw-root .tw-glass {
+	--tw-scroll-thumb: rgba(223, 169, 94, 0.4);
+	--tw-scroll-thumb-hover: rgba(230, 196, 140, 0.72);
+}
+
+/* keycaps read as little wooden toggles */
+.tw-root .tw-glass kbd,
+.tw-root .gm-coach kbd,
+.tw-root .gm-catch-foot kbd {
+	font-family: var(--tw-mono);
+	color: #3a2412;
+	background: linear-gradient(180deg, #ecdfb9, #d3ba86);
+	border: 1px solid #8f6f45;
+	border-bottom-width: 2px;
+	border-radius: 3px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 250, 230, 0.6);
+}
+
+/* ghost + mini buttons: carved wood instead of dark glass */
+.tw-root .gm-btn.is-ghost {
+	background: linear-gradient(180deg, #4a3620, #2e2013);
+	color: #f0e2c0;
+	border-color: #6d5439;
+	box-shadow: inset 0 1px 0 rgba(255, 230, 190, 0.14), inset 0 -2px 0 #1c1209;
+}
+.tw-root .gm-btn.is-ghost:not([disabled]):hover,
+.tw-root .gm-btn.is-ghost:not([disabled]):focus-visible {
+	background: linear-gradient(180deg, #5a422a, #3a2a18);
+	border-color: #dfa95e;
+	color: #f6e8c8;
+}
+.tw-root .gm-mini {
+	background: #3a2c1c;
+	border-color: #6d5439;
+	color: #e8d6ae;
+}
+.tw-root .gm-mini:hover,
+.tw-root .gm-mini:focus-visible {
+	border-color: #dfa95e;
+	background: #4a3823;
+	color: #f6e8c8;
+}
+
+/* objective card (Guide.js paints its own plate — match the wood) */
+.tw-root .gm-coach {
+	border: 1px solid #1d130a;
+	border-left: 3px solid #dfa95e;
+	border-radius: 0 calc(3 * var(--tw-u)) calc(3 * var(--tw-u)) 0;
+	color: #f2e3c2;
+	font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+	background:
+		repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 2px, transparent 2px 8px),
+		repeating-linear-gradient(0deg, rgba(255, 232, 190, 0.025) 0 1px, transparent 1px 5px),
+		linear-gradient(180deg, #4c3823 0%, #3a2a19 7%, #2a1d11 100%);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 231, 190, 0.13),
+		inset 0 -2px 0 rgba(0, 0, 0, 0.42),
+		0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.tw-root .gm-coach-eyebrow { color: #dfa95e; }
+.tw-root .gm-coach-text { color: rgba(240, 222, 182, 0.8); }
+.tw-root .gm-coach b { color: #fff3da; }
+.tw-root .gm-coach-progress { color: rgba(226, 203, 158, 0.6); }
+.tw-root .gm-coach-progress-track { background: rgba(0, 0, 0, 0.5); }
+
+/* backpack slot grid on paper */
+.tw-root .gm-slot {
+	background: rgba(96, 64, 32, 0.07);
+	border-color: rgba(96, 64, 32, 0.4);
+}
+.tw-root .gm-slot:hover { border-color: #9a6524; }
+.tw-root .gm-slot.is-sel {
+	border-color: #8a5a28;
+	background: rgba(138, 90, 40, 0.14);
+}
+.tw-root .gm-slot-name { color: rgba(56, 39, 26, 0.55); }
+.tw-root .gm-build-row { border-top-color: rgba(96, 64, 32, 0.35); }
+.tw-root .gm-build-cost { color: rgba(56, 39, 26, 0.6); }
+.tw-root .gm-build-cost b { color: #38271a; }
+.tw-root .gm-build-plan {
+	border-color: rgba(96, 64, 32, 0.4);
+	background: rgba(96, 64, 32, 0.12);
+}
+.tw-root .gm-plan-cell {
+	border-color: #a5854f;
+	background: #dccb9f;
+}
+.tw-root .gm-shop-row:hover,
+.tw-root .gm-shop-row.is-pv { background: rgba(96, 64, 32, 0.1); }
+
+/* small dark chips that sit on the wood/paper */
+.tw-root .gm-sleep-hint {
+	background: rgba(30, 20, 12, 0.82);
+	color: #f2e3c2;
+	border: 1px solid rgba(223, 169, 94, 0.35);
+}
+.tw-root .gm-chat-msg { background: rgba(30, 20, 12, 0.62); }
+.tw-root .gm-chat-msg.is-you { background: rgba(160, 110, 50, 0.35); }
+.tw-root .gm-chat-input {
+	border-color: rgba(223, 169, 94, 0.6);
+	background: rgba(24, 16, 9, 0.92);
+}
+.tw-root .gm-chat-hint { background: rgba(24, 16, 9, 0.42); }

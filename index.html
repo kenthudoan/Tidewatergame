@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Tidewater</title>
+	<link rel="icon" href="/tidewater-mark.svg" type="image/svg+xml" />
+	<link rel="preload" as="image" href="ui/keyart-720.jpg" imagesrcset="ui/keyart-720.jpg 1280w, ui/keyart.jpg 2560w" imagesizes="100vw" />
+	<link rel="stylesheet" href="/src/ui/ui.css" />
+	<link rel="stylesheet" href="/src/ui/rustic.css" />
+	<style>
+		html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+		#app, #app canvas { display: block; }
+		/* game UI is not a document: nothing selectable, nothing draggable */
+		*, *::before, *::after { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+		input, textarea { -webkit-user-select: text; user-select: text; }
+	</style>
+</head>
+<body>
+	<div id="app"></div>
+	<section id="boot-gate" aria-label="Start Tidewater" hidden>
+		<button class="boot-gate-button" type="button">Press to start</button>
+	</section>
+	<section id="boot-intro" aria-label="Tidewater opening sequence" aria-hidden="true" hidden>
+		<div class="boot-bg" style="background-image:url('ui/keyart-720.jpg')" aria-hidden="true"></div>
+		<div class="boot-scrim" aria-hidden="true"></div>
+		<div class="boot-bar boot-bar-top" aria-hidden="true"></div>
+		<div class="boot-bar boot-bar-bottom" aria-hidden="true"></div>
+		<div class="boot-sequence">
+			<div class="boot-mark" data-boot-mark aria-hidden="true">
+				<img class="boot-mark-icon" src="/tidewater-logo.svg" width="700" height="180" alt="Tidewater" fetchpriority="high" />
+			</div>
+			<div class="boot-mark boot-credit" data-boot-mark aria-hidden="true">
+				<img class="boot-webgpu-logo" src="/tech/webgpu.svg" width="240" height="81" alt="" />
+				<span class="boot-credit-name">WebGPU</span>
+				<span class="boot-credit-detail">Custom engine · WGSL shaders</span>
+			</div>
+			<div class="boot-mark boot-credit" data-boot-mark aria-hidden="true">
+				<img class="boot-js-logo" src="/tech/javascript.svg" width="96" height="96" alt="" />
+				<span class="boot-credit-name">JavaScript</span>
+				<span class="boot-credit-detail">ES modules · no framework</span>
+			</div>
+			<div class="boot-mark boot-credit" data-boot-mark aria-hidden="true">
+				<img class="boot-proc-logo" src="/tech/procedural.svg" width="120" height="120" alt="" />
+				<span class="boot-credit-name">Procedural</span>
+				<span class="boot-credit-detail">Island · ocean · life generated</span>
+			</div>
+			<div class="boot-title" data-boot-title aria-hidden="true">
+				<span class="boot-title-name">TIDEWATER</span>
+				<span class="boot-title-rule"></span>
+				<span class="boot-title-subtitle">AN ISLAND LIFE</span>
+			</div>
+		</div>
+	</section>
+	<div id="loader" role="status" aria-live="polite" aria-label="Loading Tidewater">
+		<img class="loader-art" src="ui/keyart-720.jpg" srcset="ui/keyart-720.jpg 1280w, ui/keyart.jpg 2560w" sizes="100vw" alt="" decoding="async" fetchpriority="high" onload="this.classList.add('is-in')" />
+		<div class="loader-scrim"></div>
+		<div class="loader-inner">
+			<div class="loader-brand">
+				<h1 class="loader-title">TIDEWATER</h1>
+			</div>
+			<div class="loader-panel">
+				<div class="loader-row">
+					<span class="loader-status">Starting…</span>
+					<span class="loader-meta"><span class="loader-pct">0%</span></span>
+				</div>
+				<div class="loader-bar" role="progressbar" aria-label="Game loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="loader-fill"></div></div>
+				<button id="loader-retry" class="loader-retry" type="button" hidden>Reload game</button>
+			</div>
+		</div>
+	</div>
+	<section id="main-menu" aria-label="Main menu" hidden>
+		<button class="main-menu-fisher" data-menu-action="fisher" type="button" title="Change your fisher">
+			<img class="main-menu-fisher-pic" alt="" hidden />
+			<span class="main-menu-fisher-name">Your fisher</span>
+		</button>
+		<div class="main-menu-build" id="menu-build"></div>
+		<div class="main-menu-scrim"></div>
+		<div class="main-menu-content">
+			<img class="main-menu-logo" src="/tidewater-logo.svg" width="420" height="108" alt="Tidewater" />
+			<div class="main-menu-version">AN ISLAND LIFE</div>
+			<nav class="main-menu-actions" aria-label="Game">
+				<button class="main-menu-button is-primary" data-menu-action="new" type="button">New Game</button>
+				<button class="main-menu-button" data-menu-action="continue" type="button" hidden>Continue</button>
+				<button class="main-menu-button" data-menu-action="multiplayer" type="button">Play with friends</button>
+				<button class="main-menu-button" data-menu-action="settings" type="button">Settings</button>
+				<button class="main-menu-button" data-menu-action="exit" type="button">Exit</button>
+			</nav>
+			<section class="main-menu-panel" data-menu-panel="confirm" aria-labelledby="menu-confirm-title" hidden>
+				<h2 id="menu-confirm-title">Start a new game?</h2>
+				<p>Your existing island progress will be reset.</p>
+				<button class="main-menu-button is-primary" data-menu-action="confirm-new" type="button">Start fresh</button>
+				<button class="main-menu-button" data-menu-action="back" type="button">Cancel</button>
+			</section>
+			<section class="main-menu-panel" data-menu-panel="exit" aria-labelledby="menu-exit-title" hidden>
+				<h2 id="menu-exit-title">Leaving Tidewater</h2>
+				<p>The game will close.</p>
+				<button class="main-menu-button is-primary" data-menu-action="exit-game" type="button">Exit game</button>
+				<button class="main-menu-button is-danger" data-menu-action="wipe" type="button">Erase progress &amp; exit</button>
+				<p class="mp-status" id="exit-wipe-hint" hidden>Everything is erased — saves, character, room codes. This cannot be undone.</p>
+				<button class="main-menu-button" data-menu-action="back" type="button">Back</button>
+			</section>
+			<!-- Multiplayer: one logical screen per .mp-step page (hub, rooms,
+			     room details, create, join, lobby) — never crammed together. -->
+			<section class="main-menu-panel mp-panel" data-menu-panel="multiplayer" aria-labelledby="menu-mp-title" hidden>
+				<h2 id="menu-mp-title">Play with friends</h2>
+				<p>Rooms keep everyone's progress separate but on the same island — create one, share the code, and set sail when the host is ready.</p>
+
+				<!-- page 1 · hub -->
+				<div class="mp-step" id="mp-step-menu">
+					<h3 class="mp-block-title">Step 1 · Your name</h3>
+					<label class="mp-field">Nickname
+						<input id="mp-name" type="text" maxlength="16" autocomplete="nickname" placeholder="Explorer" />
+					</label>
+					<h3 class="mp-block-title">Step 2 · What do you want to do</h3>
+					<button class="mp-choice" data-menu-action="mp-go" data-step="rooms" type="button">
+						<span class="mp-choice-title">My rooms</span>
+						<span class="mp-choice-sub">Resume or tidy up your saved rooms</span>
+					</button>
+					<button class="mp-choice" data-menu-action="mp-go" data-step="create" type="button">
+						<span class="mp-choice-title">Create a room</span>
+						<span class="mp-choice-sub">Start a shared island for friends</span>
+					</button>
+					<button class="mp-choice" data-menu-action="mp-go" data-step="join" type="button">
+						<span class="mp-choice-title">Join a room</span>
+						<span class="mp-choice-sub">Enter a friend's room code</span>
+					</button>
+					<button class="main-menu-button" data-menu-action="back" type="button">Back</button>
+				</div>
+
+				<!-- page 2 · saved rooms -->
+				<div class="mp-step" id="mp-step-rooms" hidden>
+					<h3 class="mp-block-title">Your rooms</h3>
+					<p class="mp-step-hint">Pick a room to see its details, resume it, or delete it.</p>
+					<p class="mp-step-hint" id="mp-rooms-empty" hidden>No saved rooms yet — create one or join with a code.</p>
+					<div class="mp-rooms" id="mp-rooms"></div>
+					<button class="main-menu-button" data-menu-action="mp-back" type="button">Back</button>
+				</div>
+
+				<!-- page 3 · one room's details -->
+				<div class="mp-step" id="mp-step-room" hidden>
+					<h3 class="mp-block-title">Room details</h3>
+					<div class="mp-room-info" id="mp-room-info" hidden></div>
+					<button class="main-menu-button" data-menu-action="mp-go" data-step="rooms" type="button">Back to rooms</button>
+				</div>
+
+				<!-- page 4 · create -->
+				<div class="mp-step" id="mp-step-create" hidden>
+					<h3 class="mp-block-title">Create a room</h3>
+					<label class="mp-field">Room name
+						<input id="mp-rname" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Team Marlin" />
+					</label>
+					<label class="mp-field">Max explorers
+						<select id="mp-max">
+							<option value="2">2</option>
+							<option value="3">3</option>
+							<option value="4" selected>4</option>
+							<option value="6">6</option>
+							<option value="8">8</option>
+						</select>
+					</label>
+					<button class="main-menu-button is-primary" data-menu-action="mp-create" type="button">Create room</button>
+					<button class="main-menu-button" data-menu-action="mp-back" type="button">Back</button>
+				</div>
+
+				<!-- page 5 · join -->
+				<div class="mp-step" id="mp-step-join" hidden>
+					<h3 class="mp-block-title">Join a room</h3>
+					<p class="mp-step-hint">Ask the host for their six-character room code.</p>
+					<label class="mp-field">Room code
+						<input id="mp-code" type="text" maxlength="6" autocomplete="off" placeholder="e.g. K7Q2M" />
+					</label>
+					<button class="main-menu-button is-primary" data-menu-action="mp-join" type="button">Join room</button>
+					<button class="main-menu-button" data-menu-action="mp-back" type="button">Back</button>
+				</div>
+
+				<!-- page 6 · lobby (only here once you are actually in a room) -->
+				<div class="mp-step" id="mp-step-lobby" hidden>
+					<h3 class="mp-block-title">Crew lobby</h3>
+					<div class="mp-players" id="mp-players" aria-live="polite"></div>
+					<button class="main-menu-button is-primary mp-play" data-menu-action="mp-play" type="button">Set sail</button>
+					<div class="mp-actions">
+						<button class="main-menu-button" data-menu-action="mp-leave" type="button" hidden>Leave room</button>
+						<button class="main-menu-button" data-menu-action="mp-char" type="button">Change look</button>
+					</div>
+					<button class="main-menu-button" data-menu-action="back" type="button">Back</button>
+				</div>
+
+				<div class="mp-status" id="mp-status" role="status"></div>
+			</section>
+			<div class="main-menu-footer">A quiet life by the water</div>
+		</div>
+	</section>
+	<script type="module" src="/src/main.js"></script>
+</body>
+</html>
