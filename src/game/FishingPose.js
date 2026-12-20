@@ -26,8 +26,8 @@ export class FishingPose {
   this.x.set(Math.cos(side),0,-Math.sin(side));
   this.z.crossVectors(this.x,this.y).normalize();
   const lift=clamp((elev-0.8)*0.12,0,0.16);
-  this.hand.set(clamp(pose.hand.x,0.12,0.24),1.19+lift+(pose.hand.y+0.06)*0.5,
-   clamp(pose.hand.z*0.7,-0.40,-0.16));
+  this.hand.set(clamp(pose.hand.x*0.55,0.065,0.13),1.23+lift+(pose.hand.y+0.06)*0.5,
+   clamp(pose.hand.z*0.55,-0.31,-0.11));
   this.local.makeBasis(this.x,this.y,this.z).setPosition(this.hand.addScaledVector(this.y,-0.405));
   // Deck position is defined by the player's eye; walking uses the controller feet.
   const origin=player.position;

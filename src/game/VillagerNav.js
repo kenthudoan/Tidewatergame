@@ -368,6 +368,22 @@ export class VillagerNav {
 
 	}
 
+	// Test the entire capsule corridor before taking a geometric shortcut.
+	segmentClear(x,z,target) {
+		if(!this.colliders)return true;
+		const distance=Math.hypot(target.x-x,target.z-z),steps=Math.max(1,Math.ceil(distance/0.18));
+		let y=this._heightAt(x,z);
+		for(let i=0;i<=steps;i++){
+			const t=i/steps,px=x+(target.x-x)*t,pz=z+(target.z-z)*t;
+			const ground=this._heightAt(px,pz);
+			if(Math.abs(ground-y)>0.48)return false;
+			const p={x:px,y:ground,z:pz};
+			if(this.colliders.resolveCapsule(p,0.28,1.72,0.48,'door'))return false;
+			y=ground;
+		}
+		return true;
+	}
+
 	// Route from an arbitrary world (x, z) to a goal node ID.
 	pathFromPoint( x, z, goalId ) {
 
@@ -380,7 +396,7 @@ export class VillagerNav {
 			const d0 = Math.hypot( path[ 0 ].x - x, path[ 0 ].z - z );
 			const d1 = Math.hypot( path[ 1 ].x - x, path[ 1 ].z - z );
 			const seg = Math.hypot( path[ 1 ].x - path[ 0 ].x, path[ 1 ].z - path[ 0 ].z );
-			if ( d0 < 1.2 || d1 < seg ) path.shift();
+			if ( (d0 < 1.2 || d1 < seg) && this.segmentClear(x,z,path[1]) ) path.shift();
 
 		}
 
