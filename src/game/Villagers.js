@@ -71,7 +71,7 @@ const ROSTER = [
 // Each model's rest pose is measured at load time and mapped onto NPC_HEIGHT
 // (1.72 m) so everyone is the same height; `scale` is only a fallback.
 const BASE_URL = ( ( import.meta.env && import.meta.env.BASE_URL ) || '/' );
-const RB = { walk: 'walk_neutral_01', idle: 'idle_neutral_01', sit: 'sit_chair_idle_neutral_01', wave: 'wave_01' };
+const RB = { walk: 'walk_neutral_01', run: 'run_neutral_01', sprint: 'run_fast_01', idle: 'idle_neutral_01', sit: 'sit_chair_idle_neutral_01', wave: 'wave_01' };
 export const MODELS = [
 	// the ten villagers, in roster order
 	{ file: 'npc_mateo.glb', scale: 1, clips: { ...RB } },
@@ -528,7 +528,7 @@ export class VillagerAgent {
 			this._anim=m.play(K.sit,{fade:0.35,loop:true});this._motion=null;
 		} else {
 			const speed=this.state==='walk'&&dt>0?this._moved/dt:0;
-			this._motion=playLocomotion(m,K,speed,this._motion);
+			this._motion=playLocomotion(m,K,speed,this._motion,{dt});
 			this._anim=this._motion.layer;
 		}
 	}
@@ -871,7 +871,13 @@ export class VillagerAgent {
 		} else if ( this.state === 'walk' ) {
 
 			this.sitBlend = Math.max( 0, this.sitBlend - dt * 5 );
-			const target = this.path[ this.pathIndex ];
+			let target = this.path[ this.pathIndex ];
+			// Consume reached waypoints without injecting a stationary frame at every corner.
+			while(target){
+				const reach=this.pathIndex===this.path.length-1?0.35:0.65;
+				if(Math.hypot(target.x-this.position.x,target.z-this.position.z)>reach)break;
+				this.pathIndex++;this.stuckT=0;target=this.path[this.pathIndex];
+			}
 			if ( ! target ) {
 
 				if ( this.fishNode ) {
@@ -950,6 +956,7 @@ export class VillagerAgent {
 					dirX /= nLen;
 					dirZ /= nLen;
 
+					const yawBeforeStep = this.yaw;
 					const wantedYaw = Math.atan2(dirX,dirZ);
 					this.yaw = turnToward(this.yaw,wantedYaw,dt,4.5);
 					const facing = Math.max(0,Math.cos(wrapAngle(wantedYaw-this.yaw)));
@@ -1003,7 +1010,7 @@ export class VillagerAgent {
 					// Face the actual post-collision travel direction, not a blocked wish vector.
 					if(moved>1e-4){
 						const moveAngle=Math.atan2(this.position.x-prevX,this.position.z-prevZ);
-						this.yaw=turnToward(this.yaw,moveAngle,dt,4.5);
+						this.yaw=turnToward(yawBeforeStep,moveAngle,dt,4.5);
 					}
 					this.walkBlend = Math.min( 1, this.walkBlend + dt * 6 );
 					this.walkCycle += ( moved / 0.42 );

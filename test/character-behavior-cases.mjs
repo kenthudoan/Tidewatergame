@@ -21,7 +21,7 @@ export function runCharacterBehaviorCases({VillagerAgent,VillagerNav,Vector3,loc
  blocked._syncAnim(1/60);
  check(model.layers[0].clip.name==='idle','blocked NPC does not walk at 60 percent speed');
  const walk=locomotionChoice(model,clips,3),run=locomotionChoice(model,clips,6.2);
- check(run.speed>walk.speed*2,'sprint does not share a clamped walk cadence');
+ check(run.limited && run.speed<=1.8,'a model without a run clip reports a limit instead of overcranking walk');
  check(locomotionChoice(model,clips,0.09,true).moving,'moving hysteresis retained');
  check(!locomotionChoice(model,clips,0.09,false).moving,'idle hysteresis retained');
  check(Number.isFinite(locomotionChoice(model,clips,NaN).speed),'invalid observed speed handled');

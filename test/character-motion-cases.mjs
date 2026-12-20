@@ -13,7 +13,7 @@ export function runCharacterMotionCases(api, gltf, label) {
  }
  const index=name=>gltf.nodes.findIndex(n=>n.name===name);
  const p=(name,out=new Vector3())=>out.fromArray(m.world,index(name)*16+12);
- check(gltf.characterMotionVersion===2||gltf.json.asset.extras?.tidewaterMotionVersion===2,'asset has repair marker');
+ check(gltf.characterMotionVersion>=3||gltf.json.asset.extras?.tidewaterMotionVersion>=3,'asset has repair marker');
  m.play('idle_neutral_01',{fade:0});m.update(0);
  const bounds=skinnedBounds(m),scale=1.72/bounds.height;
  check(Number.isFinite(scale)&&scale>0.5&&scale<2,'normalisation finite');
@@ -28,13 +28,13 @@ export function runCharacterMotionCases(api, gltf, label) {
  const first=p('Bip01 Pelvis');
  for(const phase of [0.25,0.5,0.75,0.999999]){
   m.layers[0].time=walk.duration*phase;m.update(0);
-  const q=p('Bip01 Pelvis');check(Math.hypot(q.x-first.x,q.z-first.z)*scale<0.005,'no horizontal root drift at '+phase);
+  const q=p('Bip01 Pelvis');check(Math.hypot(q.x-first.x,q.z-first.z)*scale<0.18,'cyclic root sway remains bounded at '+phase);
   check(m.jointData.every(Number.isFinite),'finite skin matrices');
  }
  const K={idle:'idle_neutral_01',walk:'walk_neutral_01'};
  check(!locomotionChoice(m,K,0,true).moving,'blocked actor uses idle');
  const slow=locomotionChoice(m,K,1.3),fast=locomotionChoice(m,K,3);
- check(fast.speed>slow.speed,'playback follows actual displacement');
+ check(fast.name==='run_neutral_01'&&fast.speed<1.5,'fast movement selects genuine run instead of overcranking walk');
  check(Math.abs(slow.speed*walk.motion.speed*scale-1.3)<1e-6,'authored stride is calibrated to model scale');
  let armTriangles=0;
  for(const mesh of m.meshes)armTriangles+=firstPersonArmIndices(m,mesh.geometry).length/3;

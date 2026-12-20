@@ -27,6 +27,7 @@ export class SelfAvatar {
 		this._poll = 0;
 		this._anim = null;
 		this._lastPosition = null;
+		this._facing = null;
 		this._motion = null;
 		this._arms = [];
 		this._hands = null;
@@ -87,6 +88,7 @@ export class SelfAvatar {
 			this._hands = new FishingHands( model );
 			model.poseModifier = () => this._hands.apply();
 			this._lastPosition = null;
+			this._facing = null;
 			this._motion = null;
 			this._charKey = key;
 
@@ -135,15 +137,18 @@ export class SelfAvatar {
 		if(g.userData.baseY===undefined)g.userData.baseY=g.position.y;
 		g.position.set(p.position.x,p.position.y+g.userData.baseY,p.position.z);
 		// While angling, body turn and rod aim share one bounded frame.
-		if(holding && rod.fishingPose.bodyYaw!==null)g.rotation.y=rod.fishingPose.bodyYaw;
+		if(holding && rod.fishingPose.bodyYaw!==null){g.rotation.y=rod.fishingPose.bodyYaw;this._facing=g.rotation.y;}
 		else {
-			const target=speed>0.12?Math.atan2(dx,dz):p.yaw+Math.PI;
-			g.rotation.y=turnToward(g.rotation.y,target,dt,5);
+			// Releasing a backward/sideways key must not spin the body 180 degrees.
+			if(this._facing===null)this._facing=p.yaw+Math.PI;
+			if(speed>0.12)this._facing=Math.atan2(dx,dz);
+			g.rotation.y=turnToward(g.rotation.y,this._facing,dt,5);
 		}
 		// Do not keep walking in mid-air or when the controller is in swimming mode.
 		// Dedicated swim/jump clips can be added without treating them as a walking cycle.
 		const groundMove=p.mode==='walk'&&p.grounded!==false;
-		this._motion=playLocomotion(m,this.spec.clips,groundMove?speed:0,this._motion);
+		this._motion=playLocomotion(m,this.spec.clips,groundMove?speed:0,this._motion,{dt,stopGrace:groundMove?0.08:0});
+		g.userData.motion={clip:this._motion.name,actualSpeed:speed,playbackRate:this._motion.speed,limited:this._motion.limited,version:m.gltf.characterMotionVersion};
 		this._anim=this._motion.layer;
 		g.updateMatrixWorld(true);
 		this._hands.setRod(rod,dt,holding);

@@ -354,7 +354,7 @@ export class RemotePlayers {
 				} else {
 					const moved=Math.hypot(r.pos.x-oldX,r.pos.z-oldZ);
 					const actual=dt>0&&moved<2&&r.mode!=='swim'?moved/dt:0;
-					r.motion=playLocomotion(m,K,actual,r.motion);r.anim=r.motion.layer;
+					r.motion=playLocomotion(m,K,actual,r.motion,{dt});r.anim=r.motion.layer;
 				}
 				m.update( dt );
 				const g = m.group;
