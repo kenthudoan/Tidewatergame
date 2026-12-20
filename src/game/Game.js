@@ -1,3 +1,4 @@
+import { castInputEdges } from './CastInput.js';
 import { Vector3, Color, Quaternion, Euler } from '../engine/index.js';
 import { WORLD } from '../world/WorldLayout.js';
 import { homeNameFor } from '../net/homes.js';
@@ -73,6 +74,7 @@ export class Game {
 		this.rod = new FishingRod( { scene: app.scene, camera: app.camera, query: app.query, terrain: app.terrainData, audio: app.audio } );
 		// the rod lives in the hands: in third person that frame is the head, not the lens
 		this.rod.eyeOf = ( out ) => out.copy( app.player.eyePos || app.camera.position );
+		this.rod.playerOf = () => app.player;
 		this.rod.onLand = ( where ) => this.onBobberLanded( where );
 		this.stand = new FishStand( { scene: app.scene, terrain: app.terrainData, colliders: app.colliders } );
 		this.display = new CatchDisplay( { scene: app.scene, stall: this.stand.iceFish() } );
@@ -416,11 +418,9 @@ export class Game {
 		}
 
 		// mouse edges (the left button also looks around while the pointer isn't captured)
-		const lmb = inp.mouseDown && inp.enabled, rmb = inp.rightDown && inp.enabled;
-		const lDown = lmb && ! this._lmb, lUp = ! lmb && this._lmb, rDown = rmb && ! this._rmb;
-		this._lmb = lmb;
-		this._rmb = rmb;
-		const panelOpen = this.hud && ( this.hud.invOpen || this.hud.standOpen || this.hud.craftOpen );
+		const panelOpen = this.hud && ( this.hud.invOpen || this.hud.standOpen || this.hud.craftOpen || this.hud.chatOpen || this.hud.catchOpen );
+		const {lmb,rmb,lDown,lUp,rDown,cancelled}=castInputEdges(inp,this,panelOpen);
+		if(cancelled)rod.cancelWindup();
 
 		if ( rod.equipped && ! panelOpen ) {
 
@@ -640,7 +640,7 @@ export class Game {
 		switch ( rod.state ) {
 
 			case 'idle': return { key: 'LMB', text: 'Hold to wind up, release to cast   ·   R  put the rod away' };
-			case 'windup': return { key: 'LMB', text: 'Release to cast (hold longer to cast farther)' };
+			case 'windup': return { key: 'LMB', text: rod.power>=.999 ? 'Full power · release to cast' : 'Release to cast (hold longer to cast farther)' };
 			case 'flying': return null;
 			case 'floating':
 				if ( b && b.phase === 'take' ) return { key: 'LMB', text: 'Strike now!' };

@@ -4,6 +4,7 @@ import { loadGLB } from '../engine/loaders/GLTF.js';
 import { prepare, mergePrepared, cylinder, sphere, roundedBox, box, rod, mat4 } from '../world/boat/GeoKit.js';
 import { createPropMaterial, createLineMaterial, PAT } from './GameMaterials.js';
 import { VillagerNav } from './VillagerNav.js';
+import { playLocomotion, turnToward } from './CharacterLocomotion.js';
 
 const TAU = Math.PI * 2;
 const NPC_RADIUS = 0.28;
@@ -70,7 +71,7 @@ const ROSTER = [
 // Each model's rest pose is measured at load time and mapped onto NPC_HEIGHT
 // (1.72 m) so everyone is the same height; `scale` is only a fallback.
 const BASE_URL = ( ( import.meta.env && import.meta.env.BASE_URL ) || '/' );
-const RB = { walk: 'walk_neutral_01', idle: 'idle_neutral_01', sit: 'sit_chair_idle_neutral_01', wave: 'wave_01' };
+const RB = { walk: 'walk_neutral_01', run: 'run_neutral_01', sprint: 'run_fast_01', idle: 'idle_neutral_01', sit: 'sit_chair_idle_neutral_01', wave: 'wave_01' };
 export const MODELS = [
 	// the ten villagers, in roster order
 	{ file: 'npc_mateo.glb', scale: 1, clips: { ...RB } },
@@ -361,7 +362,7 @@ function buildFishingGear( material ) {
 
 }
 
-class VillagerAgent {
+export class VillagerAgent {
 
 	constructor( spec, idx, nav, material ) {
 
@@ -387,6 +388,9 @@ class VillagerAgent {
 		this.clips = null;
 		this._anim = null;
 		this._moved = 0;
+		this._travelSpeed = 0;
+		this._motion = null;
+		this._seatExit = null;
 
 		this.position = new Vector3();
 		this.yaw = 0;
@@ -459,7 +463,10 @@ class VillagerAgent {
 
 		if ( this.seat ) {
 
-			this.position.set( this.seat.approach.x, this.seat.approach.y ?? this.seat.floorY, this.seat.approach.z );
+			// A reservation is not occupancy: cancelling a distant goal must never teleport.
+			if ( this.state === 'sit' || this.state === 'fish' ) {
+				this._seatExit = { ...this.seat.approach, y: this.seat.approach.y ?? this.seat.floorY };
+			}
 			this.seat.occupiedBy = null;
 			this.seat = null;
 
@@ -513,24 +520,17 @@ class VillagerAgent {
 	// Crossfade to the clip that matches the current state; the walk layer's speed follows
 	// the distance actually covered so the feet don't slide.
 	_syncAnim( dt ) {
-
-		const m = this.model;
-		if ( ! m ) return;
+		const m = this.model; if(!m)return;
 		const K = this.clips;
-		let want;
-		if ( this.waveT > 0 && K.wave ) want = K.wave;
-		else if ( this.state === 'walk' ) want = K.walk;
-		else if ( ( this.state === 'sit' || this.state === 'fish' ) && this.seat && K.sit ) want = K.sit;
-		else want = K.idle;
-		if ( ! m.clips.has( want ) ) want = K.idle;
-		if ( m.current !== want ) this._anim = m.play( want, { fade: 0.35, loop: want !== K.wave } );
-		if ( dt > 0 && this._anim && want === K.walk ) {
-
-			const speed = this._moved / dt;
-			this._anim.speed = Math.min( 1.8, Math.max( 0.6, speed / 1.4 ) );
-
+		if(this.waveT > 0 && K.wave && m.clips.has(K.wave)) {
+			this._anim=m.play(K.wave,{fade:0.2,loop:false});this._motion=null;
+		} else if((this.state==='sit'||this.state==='fish')&&this.seat&&K.sit&&m.clips.has(K.sit)) {
+			this._anim=m.play(K.sit,{fade:0.35,loop:true});this._motion=null;
+		} else {
+			const speed=this.state==='walk'&&dt>0?this._moved/dt:0;
+			this._motion=playLocomotion(m,K,speed,this._motion,{dt});
+			this._anim=this._motion.layer;
 		}
-
 	}
 
 	// Ids of goals that recently trapped this NPC (expired entries are pruned).
@@ -572,7 +572,8 @@ class VillagerAgent {
 
 					seat.occupiedBy = this.id;
 					this.seat = seat;
-					this.path = path;
+					this.path = this._seatExit ? [ this._seatExit, ...path ] : path;
+					this._seatExit = null;
 					this.pathIndex = 0;
 					this.goalNode = path[ path.length - 1 ];
 					this.state = 'walk';
@@ -590,7 +591,7 @@ class VillagerAgent {
 		if ( this.role === 'fisherman' && hour > 5.5 && hour < 19 && Math.random() < 0.4 ) {
 
 			let node = null;
-			if ( this.clips.sit ) {
+			if ( this.clips?.sit ) {
 
 				const seat = this.nav.pickFreeSeat( [ 'pier' ], Math.random, blocked );
 				if ( seat ) {
@@ -613,7 +614,8 @@ class VillagerAgent {
 				const path = this.nav.pathFromPoint( this.position.x, this.position.z, node.id );
 				if ( path.length ) {
 
-					this.path = path;
+					this.path = this._seatExit ? [ this._seatExit, ...path ] : path;
+					this._seatExit = null;
 					this.pathIndex = 0;
 					this.fishNode = node;
 					this.state = 'walk';
@@ -636,7 +638,8 @@ class VillagerAgent {
 			const path = this.nav.pathFromPoint( this.position.x, this.position.z, dest.id );
 			if ( path.length ) {
 
-				this.path = path;
+				this.path = this._seatExit ? [ this._seatExit, ...path ] : path;
+					this._seatExit = null;
 				this.pathIndex = 0;
 				this.goalNode = dest;
 				this.state = 'walk';
@@ -784,6 +787,7 @@ class VillagerAgent {
 
 		this.timer -= dt;
 		this._moved = 0;
+		if(this.state!=='walk')this._travelSpeed=0;
 		if ( this.waveT > 0 ) this.waveT = Math.max( 0, this.waveT - dt );
 		if ( this.lookTarget ) {
 
@@ -867,7 +871,13 @@ class VillagerAgent {
 		} else if ( this.state === 'walk' ) {
 
 			this.sitBlend = Math.max( 0, this.sitBlend - dt * 5 );
-			const target = this.path[ this.pathIndex ];
+			let target = this.path[ this.pathIndex ];
+			// Consume reached waypoints without injecting a stationary frame at every corner.
+			while(target){
+				const reach=this.pathIndex===this.path.length-1?0.35:0.65;
+				if(Math.hypot(target.x-this.position.x,target.z-this.position.z)>reach)break;
+				this.pathIndex++;this.stuckT=0;target=this.path[this.pathIndex];
+			}
 			if ( ! target ) {
 
 				if ( this.fishNode ) {
@@ -900,6 +910,7 @@ class VillagerAgent {
 				if ( dist <= reach ) {
 
 					this.pathIndex ++;
+					if(this.pathIndex===this.path.length)this._travelSpeed=0;
 					this.stuckT = 0;
 
 				} else {
@@ -945,7 +956,14 @@ class VillagerAgent {
 					dirX /= nLen;
 					dirZ /= nLen;
 
-					const step = Math.min( dist, this.speed * dt );
+					const yawBeforeStep = this.yaw;
+					const wantedYaw = Math.atan2(dirX,dirZ);
+					this.yaw = turnToward(this.yaw,wantedYaw,dt,4.5);
+					const facing = Math.max(0,Math.cos(wrapAngle(wantedYaw-this.yaw)));
+					const arriving = this.pathIndex===this.path.length-1;
+					const desired = Math.min(this.speed,arriving?Math.sqrt(8*Math.max(0,dist-reach)):this.speed)*facing;
+					this._travelSpeed += Math.max(-4*dt,Math.min(3*dt,desired-this._travelSpeed));
+					const step = Math.min(dist,Math.max(0,this._travelSpeed)*dt);
 					const prevX = this.position.x, prevZ = this.position.z;
 					this.position.x += dirX * step;
 					this.position.z += dirZ * step;
@@ -967,7 +985,7 @@ class VillagerAgent {
 
 					const moved = Math.hypot( this.position.x - prevX, this.position.z - prevZ );
 					this._moved = moved;
-					if ( moved < this.speed * dt * 0.25 ) {
+					if ( step > 0.002 && moved < step * 0.25 ) {
 
 						this.stuckT += dt;
 						if ( this.stuckT > 1.6 ) {
@@ -989,8 +1007,11 @@ class VillagerAgent {
 
 					}
 
-					const moveAngle = Math.atan2( dirX, dirZ );
-					this.yaw += wrapAngle( moveAngle - this.yaw ) * Math.min( 1, dt * 8 );
+					// Face the actual post-collision travel direction, not a blocked wish vector.
+					if(moved>1e-4){
+						const moveAngle=Math.atan2(this.position.x-prevX,this.position.z-prevZ);
+						this.yaw=turnToward(yawBeforeStep,moveAngle,dt,4.5);
+					}
 					this.walkBlend = Math.min( 1, this.walkBlend + dt * 6 );
 					this.walkCycle += ( moved / 0.42 );
 
@@ -1235,6 +1256,9 @@ export class Villagers {
 			}
 
 		}
+
+		// Separation changes authoritative positions after animation. Publish them in this frame.
+		for(const a of this.agents)a.group.position.copy(a.position);
 
 	}
 

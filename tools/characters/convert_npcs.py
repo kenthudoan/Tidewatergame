@@ -14,6 +14,8 @@ Run inside Blender:
 import bpy
 import os
 import sys
+import json
+import struct
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 WORK, OUT, CAT, AV, GENDER, OUTNAME = argv[:6]
@@ -115,6 +117,8 @@ def relink_textures(avatar_objs, texdir):
 
 def main():
     reset()
+    bpy.context.scene.render.fps = 30
+    motion = {}
     avatar_fbx = fbx_path(f'Assets/Avatars/{CAT}/{AV}/Export/{AV}.fbx')
     texdir = fbx_path(f'Assets/Avatars/{CAT}/{AV}/Textures')
     log('import avatar', avatar_fbx)
@@ -124,6 +128,7 @@ def main():
         log('FATAL no armature')
         return
     arm.name = 'Armature'
+    arm.animation_data_clear()
     # drop helper empties (footsteps etc.)
     delete_objects([o for o in aobjs if o is not arm and o.type != 'MESH'])
 
@@ -146,21 +151,72 @@ def main():
         a2 = find_armature(newobjs)
         ad2 = a2.animation_data if a2 else None
         act = ad2.action if ad2 else None
-        slot = getattr(ad2, 'action_slot', None) if ad2 else None
-        delete_objects(newobjs)
         if not act:
-            log('no action for', clip)
-            continue
+            delete_objects(newobjs)
+            raise RuntimeError('No source action for ' + clip)
+        scene = bpy.context.scene
+        f0, f1 = (int(v) for v in act.frame_range)
+        source_pelvis = a2.pose.bones.get('Bip01 Pelvis')
+        if source_pelvis is None:
+            raise RuntimeError('Missing source pelvis: ' + clip)
+
+        # Record authored stride before removing horizontal motion (Blender Z is up).
+        scene.frame_set(f0)
+        start_pos = (a2.matrix_world @ source_pelvis.matrix).translation.copy()
+        scene.frame_set(f1)
+        end_pos = (a2.matrix_world @ source_pelvis.matrix).translation.copy()
+        moving = clip.startswith(('walk_', 'run_'))
+        if moving:
+            distance = ((end_pos.x-start_pos.x)**2 + (end_pos.y-start_pos.y)**2)**0.5
+            duration = (f1-f0)/scene.render.fps
+            if duration <= 0 or distance <= 0.01:
+                raise RuntimeError('No usable locomotion trajectory: ' + clip)
+            motion[clip] = {'inPlace': True, 'speed': distance/duration,
+                            'sourceDistance': distance, 'sourceDuration': duration}
+        scene.frame_set(f0)
+
+        # Reuse convert.py's world-space retargeting, not a raw Action assignment.
         ad = arm.animation_data or arm.animation_data_create()
-        track = ad.nla_tracks.new()
+        ad.action = None
+        for track in ad.nla_tracks:
+            track.mute = True
+        for pb in arm.pose.bones:
+            pb.matrix_basis.identity()
+            if pb.name not in a2.pose.bones:
+                continue
+            c = pb.constraints.new('COPY_ROTATION')
+            c.target, c.subtarget = a2, pb.name
+            c.owner_space = c.target_space = 'WORLD'
+            if pb.name == 'Bip01 Pelvis':
+                c = pb.constraints.new('COPY_LOCATION')
+                c.target, c.subtarget = a2, pb.name
+                c.owner_space = c.target_space = 'WORLD'
+                if moving:
+                    c.use_x = False
+                    c.use_y = False
+        bpy.ops.object.select_all(action='DESELECT')
+        arm.select_set(True)
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode='POSE')
+        bpy.ops.pose.select_all(action='SELECT')
+        bpy.ops.nla.bake(frame_start=f0, frame_end=f1, only_selected=True,
+                        visual_keying=True, clear_constraints=True,
+                        use_current_action=False, bake_types={'POSE'})
+        bpy.ops.object.mode_set(mode='OBJECT')
+        baked = arm.animation_data.action
+        if baked is None:
+            raise RuntimeError('Retarget bake failed: ' + clip)
+        baked.name = clip
+        baked.use_fake_user = True
+        arm.animation_data.action = None
+        track = arm.animation_data.nla_tracks.new()
         track.name = clip
-        start = int(getattr(act, 'frame_range', (1, 1))[0])
-        strip = track.strips.new(clip, start, act)
-        try:
-            strip.action_slot = slot
-        except Exception:
-            pass
-        log('clip', clip, '->', act.name)
+        strip = track.strips.new(clip, f0, baked)
+        if hasattr(strip, 'action_slot') and baked.slots:
+            strip.action_slot = baked.slots[0]
+        track.mute = True
+        delete_objects(newobjs)
+        log('world-space baked', clip, f0, f1)
 
     # make sure the rest pose is what gets exported for the bind pose
     for pb in arm.pose.bones:
@@ -178,13 +234,36 @@ def main():
         export_format='GLB',
         export_animation_mode='NLA_TRACKS',
         export_animations=True,
+        export_force_sampling=True,
         export_skins=True,
         export_yup=True,
         export_apply=False,
         export_image_format='AUTO',
         export_materials='EXPORT',
     )
-    log('done')
+    # Stamp version and stride metadata into the exported JSON chunk. Future assets
+    # bypass the legacy runtime correction and retain exact movement calibration.
+    with open(OUT, 'rb') as fh:
+        raw = fh.read()
+    chunk_len, chunk_type = struct.unpack_from('<II', raw, 12)
+    if chunk_type != 0x4E4F534A:
+        raise RuntimeError('Exporter produced unexpected GLB layout')
+    doc = json.loads(raw[20:20+chunk_len])
+    doc.setdefault('asset', {}).setdefault('extras', {})['tidewaterMotionVersion'] = 2
+    for animation in doc.get('animations', []):
+        data = motion.get(animation.get('name'))
+        if data:
+            animation.setdefault('extras', {})['tidewaterMotion'] = data
+    encoded = json.dumps(doc, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+    encoded += b' ' * ((-len(encoded)) % 4)
+    tail = raw[20+chunk_len:]
+    total = 20 + len(encoded) + len(tail)
+    with open(OUT, 'wb') as fh:
+        fh.write(struct.pack('<III', 0x46546C67, 2, total))
+        fh.write(struct.pack('<II', len(encoded), 0x4E4F534A))
+        fh.write(encoded)
+        fh.write(tail)
+    log('done, retarget version 2')
 
 
 main()

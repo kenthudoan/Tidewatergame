@@ -8,6 +8,8 @@ import { MODELS, skinnedBounds } from './Villagers.js';
 import { TINTS } from '../net/characters.js';
 import { homeNameForPeer } from '../net/homes.js';
 import { WORLD } from '../world/WorldLayout.js';
+import { playLocomotion } from './CharacterLocomotion.js';
+import { CharacterActionPose } from './CharacterActionPose.js';
 
 const BASE_URL = ( ( import.meta.env && import.meta.env.BASE_URL ) || '/' );
 const NPC_HEIGHT = 1.72;
@@ -236,6 +238,8 @@ export class RemotePlayers {
 			model.group.scale.setScalar( s );
 			if ( Number.isFinite( b.minY ) ) model.group.position.y = Math.min( 0.4, Math.max( - 0.4, - b.minY * s ) );
 			r.model = model;
+			r.actions = new CharacterActionPose(model);
+			model.poseModifier=()=>r.actions.apply();
 			r.anim = idle && model.clips.has( idle ) ? idle : null;
 			if ( this.peers.has( r.key ) ) this.app?.scene?.add( model.group );
 
@@ -332,7 +336,7 @@ export class RemotePlayers {
 		if ( ! app ) return;
 		const k = 1 - Math.exp( - dt * 10 );
 		for ( const r of this.peers.values() ) {
-
+			const oldX=r.pos.x,oldZ=r.pos.z;
 			if ( r.has ) {
 
 				// dead-reckoning: aim ~120 ms ahead of the last packet so relay
@@ -348,16 +352,25 @@ export class RemotePlayers {
 
 				const m = r.model;
 				const K = r.spec.clips;
-				let want = r.sit && K.sit ? K.sit : ( r.mv > 0.4 && K.walk ? K.walk : K.idle );
-				if ( ! m.clips.has( want ) ) want = K.idle;
-				if ( m.current !== want ) r.anim = m.play( want, { fade: 0.35, loop: want !== K.wave } );
-				if ( r.anim && want === K.walk ) r.anim.speed = Math.min( 1.8, Math.max( 0.6, r.mv / 1.4 ) );
-				m.update( dt );
+				const actionState={mode:r.mode,grounded:true,position:r.pos,velocity:r.vel,pitch:0,floating:true};
+				r.actions?.update(dt,actionState,Math.hypot(r.vel.x,r.vel.z));
+				const actionLayer=r.actions?.select();
+				if(actionLayer){r.anim=actionLayer;r.motion=null;}
+				else if(r.sit && K.sit && m.clips.has(K.sit)) {
+					r.anim=m.play(K.sit,{fade:0.35,loop:true});r.motion=null;
+				} else {
+					const moved=Math.hypot(r.pos.x-oldX,r.pos.z-oldZ);
+					const actual=dt>0&&moved<2&&r.mode!=='swim'?moved/dt:0;
+					r.motion=playLocomotion(m,K,actual,r.motion,{dt});r.anim=r.motion.layer;
+				}
 				const g = m.group;
 				// the measured foot-offset set at load time rides on top of the peer position
 				if ( g.userData.baseY === undefined ) g.userData.baseY = g.position.y;
 				g.position.set( r.pos.x, r.pos.y + g.userData.baseY, r.pos.z );
-				g.rotation.y = r.yaw;
+				g.rotation.set(0,r.yaw,0);g.userData.bodyYaw=r.yaw;
+
+				m.update(dt);
+				r.actions?.place(actionState);
 
 			}
 			this._updateTag( r );

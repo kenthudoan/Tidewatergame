@@ -1,0 +1,200 @@
+{
+  "baseline": "1c2702d93a23600df70cccc2588f73351d496254",
+  "date": "2026-12-21",
+  "userAcceptance": "Walking and sprint accepted; preserve that baseline",
+  "boatOrigin": {
+    "preExisting": true,
+    "unchangedSinceOriginal": {
+      "SceneRenderer": "b719565d4014680fc3a5150b32fa8888e70a27e0",
+      "BoatModel": "9588bf92e95fa86f25280d17c4ad5f4ff7446ac6",
+      "BoatController": "4d26129ed531d4f13311f0ffab08d4b6ed720076",
+      "WaterMaterial": "cfdb390c4c5d2453f03543d084d03ce3da2c62b3"
+    },
+    "finding": "Hull mask ignored visible=false on the boat and its ancestors while boat ownership hides the render group. No ownership/save changes made."
+  },
+  "modelQA": {
+    "baseline": "1c2702d93a23600df70cccc2588f73351d496254",
+    "patchEntries": "a4286bcc839dd5fd0dd1115a55abbad3248b21bb",
+    "results": [
+      {
+        "file": "npc_bram.glb",
+        "gripError": 4.511718240150554e-7,
+        "armTriangles": 2012,
+        "poseChecks": 965,
+        "sourceAngleError": 0.0002115636624622494,
+        "jogRate": 1.091787365471953,
+        "sprintRate": 1.1127171015549076
+      },
+      {
+        "file": "npc_clara.glb",
+        "gripError": 0.004329554572525878,
+        "armTriangles": 2188,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00007731249187600222,
+        "jogRate": 1.0935260431340992,
+        "sprintRate": 1.161887416881316
+      },
+      {
+        "file": "npc_elena.glb",
+        "gripError": 0.006471355626615949,
+        "armTriangles": 2522,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00007731249187600222,
+        "jogRate": 1.09888785676262,
+        "sprintRate": 1.1675844222939955
+      },
+      {
+        "file": "npc_lukas.glb",
+        "gripError": 5.641977416977076e-7,
+        "armTriangles": 2032,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00022174459235678202,
+        "jogRate": 1.0945458313316256,
+        "sprintRate": 1.115528447640403
+      },
+      {
+        "file": "npc_mateo.glb",
+        "gripError": 4.819683229637164e-7,
+        "armTriangles": 2134,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00020736683791650545,
+        "jogRate": 1.1020071478245126,
+        "sprintRate": 1.1231327987478736
+      },
+      {
+        "file": "npc_maya.glb",
+        "gripError": 0.004851003012091046,
+        "armTriangles": 2117,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00008231724038898506,
+        "jogRate": 1.0945801448550612,
+        "sprintRate": 1.163007415379192
+      },
+      {
+        "file": "npc_nadia.glb",
+        "gripError": 0.0045625566993150145,
+        "armTriangles": 2026,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00007731249187600222,
+        "jogRate": 1.093724575813285,
+        "sprintRate": 1.1620983607570785
+      },
+      {
+        "file": "npc_rafi.glb",
+        "gripError": 4.881253724049506e-7,
+        "armTriangles": 1894,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00020763381887887008,
+        "jogRate": 1.0976026062597943,
+        "sprintRate": 1.1186438214263117
+      },
+      {
+        "file": "npc_rian.glb",
+        "gripError": 0.004847582332590863,
+        "armTriangles": 2501,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00008610847956996785,
+        "jogRate": 1.0944262634566848,
+        "sprintRate": 1.1628439141424471
+      },
+      {
+        "file": "npc_rosa.glb",
+        "gripError": 0.0012729842230661528,
+        "armTriangles": 2064,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00008610847956996785,
+        "jogRate": 1.0854269318917122,
+        "sprintRate": 1.1532819927128335
+      },
+      {
+        "file": "npc_sari.glb",
+        "gripError": 0.003086065771518591,
+        "armTriangles": 2196,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00008148060708364659,
+        "jogRate": 1.0900653975597445,
+        "sprintRate": 1.1582104303363914
+      },
+      {
+        "file": "npc_sora.glb",
+        "gripError": 0.005936294191385703,
+        "armTriangles": 2448,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00007484045570101422,
+        "jogRate": 1.0970561978205042,
+        "sprintRate": 1.1656382578745705
+      },
+      {
+        "file": "npc_tomas.glb",
+        "gripError": 3.78567890710662e-7,
+        "armTriangles": 2201,
+        "poseChecks": 965,
+        "sourceAngleError": 0.00020723321845236015,
+        "jogRate": 1.0904389156259584,
+        "sprintRate": 1.1113428017125764
+      }
+    ],
+    "failures": [],
+    "renderer": "NOT RUN; CPU real model/scene math, buffer writes substituted"
+  },
+  "stateQA": {
+    "hull": {
+      "scenarios": 4,
+      "draws": 2
+    },
+    "cast": {
+      "scenarios": 7
+    },
+    "meter": {
+      "frameRates": 4
+    },
+    "negativeControl": {
+      "rejected": true,
+      "reason": "Error: Hidden boat still cuts water"
+    },
+    "windupRodNDC": [
+      0.21976146429534224,
+      0.541037106271347,
+      0.1395578489110378
+    ]
+  },
+  "controllerQA": {
+    "acceptedRun": {
+      "clip": "run_neutral_01",
+      "rate": 1.1020071478237452
+    },
+    "jump": {
+      "states": [
+        "jump-rise",
+        "jump-fall",
+        "landing",
+        "grounded"
+      ],
+      "apex": 1.0403166666666668
+    },
+    "swim": {
+      "mode": "swim",
+      "state": "swimming",
+      "controllerY": -0.062,
+      "eyeY": 0.09999999999999998,
+      "footY": [
+        -0.3451344130504412,
+        -0.4628235640253553
+      ]
+    },
+    "runner": "Real Player and SelfAvatar methods, CPU skeleton/scene; terrain/input fixtures, GPU writes substituted"
+  },
+  "evidence": {
+    "handInspector": "Untextured CPU mesh view with actual rig/grip transforms and near-plane clipping. Reel/environment/textures omitted. Not a game screenshot.",
+    "gripSocketToleranceMetres": 0.025,
+    "worstMeasuredGripSocketErrorMetres": 0.006471355626615949,
+    "note": "Socket tracking is not a guarantee of pixel-perfect fingers or sleeves."
+  },
+  "unrun": [
+    "WebGPU full-game rendering",
+    "Windows new-head CLI/build",
+    "Full npm test",
+    "GitHub Actions"
+  ],
+  "proceduralScope": "Jump/fall/landing and swim/tread are explicitly procedural fallback poses, not newly sourced mocap. Grounded walk/run clips, gait selector, controller speeds and raw GLBs are unchanged."
+}

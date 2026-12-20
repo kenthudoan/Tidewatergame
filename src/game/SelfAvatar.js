@@ -6,6 +6,11 @@ import { SkinnedModel } from '../engine/render/Skinning.js';
 import { loadGLB } from '../engine/loaders/GLTF.js';
 import { MODELS, skinnedBounds } from './Villagers.js';
 import { loadChar, TINTS } from '../net/characters.js';
+import { Vector3 } from '../engine/math/index.js';
+import { playLocomotion, turnToward } from './CharacterLocomotion.js';
+import { FishingHands } from './HumanoidPose.js';
+import { buildFirstPersonArms } from './FirstPersonArms.js';
+import { CharacterActionPose } from './CharacterActionPose.js';
 
 const BASE_URL = ( ( import.meta.env && import.meta.env.BASE_URL ) || '/' );
 const NPC_HEIGHT = 1.72;
@@ -22,6 +27,11 @@ export class SelfAvatar {
 		this._loading = false;
 		this._poll = 0;
 		this._anim = null;
+		this._lastPosition = null;
+		this._facing = null;
+		this._motion = null;
+		this._arms = [];
+		this._hands = null;
 		void this._sync( true );
 
 	}
@@ -34,7 +44,6 @@ export class SelfAvatar {
 		const c = loadChar();
 		const key = c.file + '|' + c.tint;
 		if ( ! force && key === this._charKey ) return;
-		this._charKey = key;
 		this._loading = true;
 		try {
 
@@ -68,10 +77,22 @@ export class SelfAvatar {
 			if ( Number.isFinite( b.minY ) ) model.group.position.y = Math.min( 0.4, Math.max( - 0.4, - b.minY * s ) );
 			model.group.visible = false;
 			this.app?.scene?.add( model.group );
-			if ( this.model ) this.model.group.parent?.remove( this.model.group );
+			if ( this.model ) {
+				this.model.group.parent?.remove( this.model.group );
+				for ( const arm of this._arms ) arm.geometry.dispose();
+				this.model.dispose();
+			}
 			this.model = model;
 			this.spec = spec;
-			this._anim = idle && model.clips.has( idle ) ? model.current : null;
+			this._anim = model.layers.find( l => l.target === 1 ) || null;
+			this._arms = buildFirstPersonArms( model );
+			this._hands = new FishingHands( model );
+			this._actions = new CharacterActionPose( model );
+			model.poseModifier = () => { this._actions.apply(); this._hands.apply(); };
+			this._lastPosition = null;
+			this._facing = null;
+			this._motion = null;
+			this._charKey = key;
 
 		} catch ( e ) {
 
@@ -96,30 +117,56 @@ export class SelfAvatar {
 		}
 		const p = this.app?.player, m = this.model;
 		if ( ! p || ! m ) return;
-		const on = ! this.app.freeCam && p.viewMode === 'third' && ( p.mode === 'walk' || p.mode === 'swim' );
+		const rod = this.app.game?.rod;
+		const holding = !!(rod?.equipped && rod.rodMesh.visible && (p.mode === 'walk' || p.mode === 'deck'));
+		const third = p.viewMode === 'third';
+		const supported = p.mode === 'walk' || p.mode === 'swim' || p.mode === 'deck';
+		const on = !this.app.freeCam && supported && (third || holding || this._hands.weight > 0.01);
 		const g = m.group;
-		if ( g.visible !== on ) g.visible = on;
-		if ( ! on ) return;
-
-		// player.position is the feet — the group origin rides the same foot offset
-		// measured at load time (userData.baseY), exactly like the remote avatars
-		if ( g.userData.baseY === undefined ) g.userData.baseY = g.position.y;
-		g.position.set( p.position.x, p.position.y + g.userData.baseY, p.position.z );
-
-		// face the way you're swimming/walking; at a standstill face where you look
-		const sp = Math.hypot( p.velocity.x, p.velocity.z );
-		const target = sp > 0.4 ? Math.atan2( p.velocity.x, p.velocity.z ) : p.yaw + Math.PI;
-		let d = target - g.rotation.y;
-		d = Math.atan2( Math.sin( d ), Math.cos( d ) );
-		g.rotation.y += d * Math.min( 1, dt * 10 );
-
-		const K = this.spec.clips;
-		let want = sp > 0.5 && K.walk ? K.walk : K.idle;
-		if ( ! m.clips.has( want ) ) want = K.idle;
-		if ( m.current !== want ) this._anim = m.play( want, { fade: 0.3, loop: want !== K.wave } );
-		if ( this._anim && want === K.walk ) this._anim.speed = Math.min( 1.8, Math.max( 0.6, sp / 1.4 ) );
-		m.update( dt );
-
+		g.visible = on;
+		// Track actual displacement even while hidden, so camera changes do not create a speed spike.
+		let speed = 0, dx = 0, dz = 0;
+		if ( this._lastPosition && dt > 0 ) {
+			dx = p.position.x-this._lastPosition.x; dz = p.position.z-this._lastPosition.z;
+			const moved = Math.hypot(dx,dz);
+			if(moved < 2) speed = moved/dt; // teleports are not locomotion
+		}
+		if(!this._lastPosition)this._lastPosition=new Vector3();
+		this._lastPosition.copy(p.position);
+		this._actions?.update(dt,p,speed);
+		this._hands.setRod(rod,dt,holding);
+		if(p.mode==='swim')this._hands.weight=0;
+		if(!on){m.hold();return;}
+		for(const mesh of m.meshes)mesh.visible=third;
+		for(const mesh of this._arms)mesh.visible=!third;
+		if(g.userData.baseY===undefined)g.userData.baseY=g.position.y;
+		g.position.set(p.position.x,p.position.y+g.userData.baseY,p.position.z);
+		g.rotation.set(0,g.userData.bodyYaw ?? g.rotation.y,0);
+		// While angling, body turn and rod aim share one bounded frame.
+		if(holding && rod.fishingPose.bodyYaw!==null){g.rotation.y=rod.fishingPose.bodyYaw;this._facing=g.rotation.y;}
+		else {
+			// Releasing a backward/sideways key must not spin the body 180 degrees.
+			const firstFacing=this._facing===null;
+			if(firstFacing)this._facing=p.yaw+Math.PI;
+			if(speed>0.12)this._facing=Math.atan2(dx,dz);
+			g.rotation.y=firstFacing?this._facing:turnToward(g.rotation.y,this._facing,dt,5);
+		}
+		g.userData.bodyYaw=g.rotation.y;
+		// Grounded locomotion stays unchanged; airborne/swimming get a separate pose layer.
+		// Dedicated swim/jump clips can be added without treating them as a walking cycle.
+		const groundMove=p.mode==='walk'&&p.grounded!==false;
+		const actionLayer=this._actions?.select();
+		if(actionLayer){
+			this._motion=null;this._anim=actionLayer;
+			g.userData.motion={clip:actionLayer.clip.name,actualSpeed:speed,playbackRate:actionLayer.speed,action:true,version:m.gltf.characterMotionVersion};
+		}else{
+			this._motion=playLocomotion(m,this.spec.clips,groundMove?speed:0,this._motion,{dt,stopGrace:groundMove?0.08:0});
+			this._anim=this._motion.layer;
+			g.userData.motion={clip:this._motion.name,actualSpeed:speed,playbackRate:this._motion.speed,limited:this._motion.limited,version:m.gltf.characterMotionVersion};
+		}
+		g.updateMatrixWorld(true);
+		m.update(dt);
+		this._actions?.place(p);
+		g.userData.action=this._actions?.state||'grounded';
 	}
-
 }

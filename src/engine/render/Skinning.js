@@ -208,6 +208,7 @@ export class SkinnedModel {
 		this.meshes = [];
 		this.materials = [];
 		this.onClipEnd = null;
+		this.poseModifier = null; // procedural IK on the blended pose, before joint upload
 		this._pose();
 
 	}
@@ -474,16 +475,12 @@ export class SkinnedModel {
 
 		}
 
-		const W = this.world, M = this._localM;
-		for ( const i of this.order ) {
-
-			const L = this.local[ i ];
-			composeTRS( M, 0, L.t, L.r, L.s );
-			const p = this.parent[ i ];
-			if ( p < 0 ) W.set( M, i * 16 );
-			else mul4( W, i * 16, W, p * 16, M, 0 );
-
+		this.updatePoseWorld();
+		if ( this.poseModifier ) {
+			this.poseModifier( this );
+			this.updatePoseWorld();
 		}
+		const W = this.world;
 
 		// previous frame's joints -> second half, then this frame's
 		const J = this.joints, D = this.jointData, ibm = this.skin.inverseBindMatrices;
@@ -497,6 +494,21 @@ export class SkinnedModel {
 		}
 
 		this.jointBuffer.write( D );
+
+	}
+
+	// Recalculate pose matrices without advancing animation or uploading joints.
+	updatePoseWorld() {
+		const W = this.world, M = this._localM;
+		for ( const i of this.order ) {
+
+			const L = this.local[ i ];
+			composeTRS( M, 0, L.t, L.r, L.s );
+			const p = this.parent[ i ];
+			if ( p < 0 ) W.set( M, i * 16 );
+			else mul4( W, i * 16, W, p * 16, M, 0 );
+
+		}
 
 	}
 

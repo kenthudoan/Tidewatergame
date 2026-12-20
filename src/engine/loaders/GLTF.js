@@ -18,6 +18,7 @@
 //   globalThis.__assetFile( url ) -> ArrayBuffer, globalThis.__assetImage( bytes, mimeType ) -> { data, width, height }
 
 import { Matrix4, Quaternion, Vector3 } from '../math/index.js';
+import { prepareRocketboxMotion } from './RocketboxMotion.js';
 
 const COMPONENTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 const ARRAYS = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
@@ -35,11 +36,11 @@ export async function loadGLB( url ) {
 
 	}
 
-	return parseGLB( buffer );
+	return parseGLB( buffer, { character: url } );
 
 }
 
-export function parseGLB( buffer ) {
+export function parseGLB( buffer, { character = null } = {} ) {
 
 	const dv = new DataView( buffer );
 	if ( dv.getUint32( 0, true ) !== 0x46546C67 ) throw new Error( 'GLB: bad magic' );
@@ -176,7 +177,7 @@ export function parseGLB( buffer ) {
 
 		}
 
-		return { name: an.name || 'clip', duration, channels };
+		return { name: an.name || 'clip', duration, channels, motion: an.extras?.tidewaterMotion || null };
 
 	} );
 
@@ -184,7 +185,8 @@ export function parseGLB( buffer ) {
 	const scene = json.scenes ? json.scenes[ json.scene || 0 ] : null;
 	const roots = scene ? scene.nodes : nodes.map( ( _, i ) => i ).filter( ( i ) => ! nodes.some( ( n ) => n.children.includes( i ) ) );
 
-	return { json, nodes, roots, meshes, skins, animations, materials: json.materials || [], textures: json.textures || [], images };
+	const gltf = { json, nodes, roots, meshes, skins, animations, materials: json.materials || [], textures: json.textures || [], images };
+	return character ? prepareRocketboxMotion( gltf, character ) : gltf;
 
 }
 

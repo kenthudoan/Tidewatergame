@@ -4,6 +4,7 @@ import { Material } from './Material.js';
 import { FullscreenPass } from './FullscreenPass.js';
 import { Mesh } from '../scene/Mesh.js';
 import { Scene } from '../scene/Scene.js';
+import { isEffectivelyVisible } from '../scene/Visibility.js';
 import { Frustum, Matrix4, Sphere, Vector3 } from '../math/index.js';
 
 const _local = new Vector3();
@@ -115,6 +116,9 @@ export class SceneRenderer {
 		let active = 0;
 		_frustum.setFromProjectionMatrix( _vp.multiplyMatrices( camera.projectionMatrix, camera.matrixWorldInverse ) );
 		for ( const h of this.hullMasks ) {
+			h.mesh.visible = false;
+			// Hidden/unowned boats must not leave a water-cutout silhouette behind.
+			if ( ! isEffectivelyVisible( h.object ) ) continue;
 
 			h.object.updateWorldMatrix( true, false );
 			h.mesh.matrix.copy( h.object.matrixWorld );

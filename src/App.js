@@ -680,8 +680,9 @@ fn terrainWetness( xz: vec2f, h: f32 ) -> vec2f {
 		this.wake.update( dt );
 		if ( this.freeCam ) this.fly.update( dt );
 		else if ( ! ( this.game && this.game._sleep ) ) this.player.update( dt );
-		if ( this.selfAvatar ) this.selfAvatar.update( dt );
 		this.game.update( dt );
+		// Rod/gameplay state first; hands consume the same-frame grip and crank transforms.
+		if ( this.selfAvatar ) this.selfAvatar.update( dt );
 		this.updateSun();
 
 		this.atmosphere.update( dt, this.camera.position.y );

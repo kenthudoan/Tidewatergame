@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-20",
+  "baseline": "0f5162dbb2b8290e6d45030a263c424a120ce39a",
+  "implementationRef": "e20f77b53d35ebdcc968e306a2c76e0c2f7896fe",
+  "runner": "Isolated V8 through GitHub connector. Production math, GLB loader, pose mixer, retargeter, IK and checked-in test cases were executed. GPU buffer writes and a yaw-only scene Group were substituted; this is NOT browser/renderer acceptance.",
+  "characterSuite": {
+    "sourceRef": "8141e505ee14f296d530f810b9921fd8f6fd06f3",
+    "models": 13,
+    "statesPerModel": 4,
+    "framesPerState": 120,
+    "assertions": 19006,
+    "status": "PASS",
+    "results": [
+      {
+        "file": "npc_bram.glb",
+        "assertions": 1462,
+        "armTriangles": 1968,
+        "maxGripError": 4.6762402167994027e-7,
+        "assetBlob": "a96b612608add235eaaea1e3052c57aa146493e2"
+      },
+      {
+        "file": "npc_clara.glb",
+        "assertions": 1462,
+        "armTriangles": 2108,
+        "maxGripError": 3.4304188892790437e-7,
+        "assetBlob": "a1fb6d4dfaa7f040487f5e2bc5b0223e216afbd9"
+      },
+      {
+        "file": "npc_elena.glb",
+        "assertions": 1462,
+        "armTriangles": 2460,
+        "maxGripError": 3.8534555324157973e-7,
+        "assetBlob": "1b4065051462a64ebc0ea24d5dea88c1ec557e4c"
+      },
+      {
+        "file": "npc_lukas.glb",
+        "assertions": 1462,
+        "armTriangles": 1958,
+        "maxGripError": 5.417248787589806e-7,
+        "assetBlob": "85c64b8824d3b180f8ab9ad5835842042fe26828"
+      },
+      {
+        "file": "npc_mateo.glb",
+        "assertions": 1462,
+        "armTriangles": 2079,
+        "maxGripError": 4.725339686639677e-7,
+        "assetBlob": "26d49002add1edfc326ab57b95f73d8924e89af1"
+      },
+      {
+        "file": "npc_maya.glb",
+        "assertions": 1462,
+        "armTriangles": 1982,
+        "maxGripError": 3.9698061496300145e-7,
+        "assetBlob": "a2a6f8deb401403f8e24b13c26e6d7b092eda100"
+      },
+      {
+        "file": "npc_nadia.glb",
+        "assertions": 1462,
+        "armTriangles": 1945,
+        "maxGripError": 3.559577457437671e-7,
+        "assetBlob": "c81043a182378771cff6a9e1cdf63b4cc38acc8d"
+      },
+      {
+        "file": "npc_rafi.glb",
+        "assertions": 1462,
+        "armTriangles": 1840,
+        "maxGripError": 4.706754926083335e-7,
+        "assetBlob": "21697d7ff4ff1c30ce581c188721691bcce51935"
+      },
+      {
+        "file": "npc_rian.glb",
+        "assertions": 1462,
+        "armTriangles": 2358,
+        "maxGripError": 3.378834892821866e-7,
+        "assetBlob": "8e95a5a1b18a02c258712d9b75c3d9ee90188b81"
+      },
+      {
+        "file": "npc_rosa.glb",
+        "assertions": 1462,
+        "armTriangles": 1999,
+        "maxGripError": 3.1241837067582583e-7,
+        "assetBlob": "b188b3d2a2f69cbfe67c2f574191fc014af2dc8a"
+      },
+      {
+        "file": "npc_sari.glb",
+        "assertions": 1462,
+        "armTriangles": 2122,
+        "maxGripError": 4.43156299134364e-7,
+        "assetBlob": "1fa9a27a5f971e94afb07d3e1104d13107464f93"
+      },
+      {
+        "file": "npc_sora.glb",
+        "assertions": 1462,
+        "armTriangles": 2406,
+        "maxGripError": 4.88896445448815e-7,
+        "assetBlob": "d04461b8f0d99ddd5e507aa83d453ccbaf8be5e6"
+      },
+      {
+        "file": "npc_tomas.glb",
+        "assertions": 1462,
+        "armTriangles": 2034,
+        "maxGripError": 3.235628678572814e-7,
+        "assetBlob": "80c06c62f8fb0b2d754dcc862d7534a70e8e4251"
+      }
+    ]
+  },
+  "finalRefRecheck": {
+    "model": "npc_lukas.glb",
+    "sourceRef": "e20f77b53d35ebdcc968e306a2c76e0c2f7896fe",
+    "assertions": 1462,
+    "status": "PASS"
+  },
+  "behaviorSuite": {
+    "sourceRef": "b145541842899782d3cf291d20556caa2c07eba6",
+    "assertions": 17,
+    "status": "PASS"
+  },
+  "physicalCastAim": {
+    "sourceRef": "e20f77b53d35ebdcc968e306a2c76e0c2f7896fe",
+    "status": "PASS",
+    "checks": [
+      "unit direction",
+      "pitch matches physical frame",
+      "yaw matches physical frame; camera fallback rejected"
+    ]
+  },
+  "syntax": {
+    "changedJavaScriptModules": 21,
+    "status": "PASS",
+    "method": "Compile function bodies after resolving/removing static import/export syntax; not a bundler run"
+  },
+  "rawCharacterGLBs": "UNCHANGED; corrections applied once to owned animation arrays at import",
+  "npmBuild": "NOT_RUN",
+  "fullNpmTest": "NOT_RUN",
+  "nodeCliExecution": "NOT_RUN (the same exported cases were run in isolated V8)",
+  "browserWebGPU": "NOT_RUN",
+  "blenderExport": "NOT_RUN",
+  "githubActions": "NOT_RUN"
+}

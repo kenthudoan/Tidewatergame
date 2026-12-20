@@ -1,0 +1,217 @@
+{
+  "reportedBadHead": "8e6cdfdd09d4830df6637ecb4e3e86c1ba0eddcd",
+  "runtimeFixRef": "0013b72f49b95ab28e1c6dbdff045bb0340fcf89",
+  "packagedRegressionRef": "d1be8e1c87286567d5f169a9a57d020c1a6d9547",
+  "finding": "Prior idle-only calibration incorrectly assumed all FBX clips shared the neutral bind pose. Walk/sit had different initial bone bases. The old rate policy also sped walk to 3.1368x / 6.4827x at normal/sprint controller speeds.",
+  "userWindowsEvidence": {
+    "ref": "8e6cdfdd09d4830df6637ecb4e3e86c1ba0eddcd",
+    "clone": "PASS",
+    "characterCpuTests": "PASS",
+    "viteBuild": "PASS",
+    "devServer": "STARTED",
+    "visualAcceptance": "FAIL - user reports degraded motion",
+    "source": "User-supplied PowerShell log and feedback; no browser screenshots/video from this run were available."
+  },
+  "newSourceValidation": {
+    "ref": "0013b72f49b95ab28e1c6dbdff045bb0340fcf89",
+    "runner": "Actual production Object3D/Group/math/GLB/SkinnedModel and test cases in isolated V8; StorageBuffer writes mocked; no WebGPU renderer",
+    "results": [
+      {
+        "file": "npc_bram.glb",
+        "maximumSourceAngleError": 0.0002115636624622494,
+        "walk": 1.3466639157103832,
+        "jog": 1.091787365471953,
+        "sprint": 1.1127171015549076,
+        "maxGripError": 4.5843414295951887e-7
+      },
+      {
+        "file": "npc_clara.glb",
+        "maximumSourceAngleError": 0.00007731249187600222,
+        "walk": 1.0795752700466712,
+        "jog": 1.0935260431340992,
+        "sprint": 1.161887416881316,
+        "maxGripError": 3.529988797451243e-7
+      },
+      {
+        "file": "npc_elena.glb",
+        "maximumSourceAngleError": 0.00007731249187600222,
+        "walk": 1.084868679775954,
+        "jog": 1.09888785676262,
+        "sprint": 1.1675844222939955,
+        "maxGripError": 3.787200254222666e-7
+      },
+      {
+        "file": "npc_lukas.glb",
+        "maximumSourceAngleError": 0.00022174459235678202,
+        "walk": 1.3500663423672759,
+        "jog": 1.0945458313316256,
+        "sprint": 1.115528447640403,
+        "maxGripError": 5.166222911371852e-7
+      },
+      {
+        "file": "npc_mateo.glb",
+        "maximumSourceAngleError": 0.00020736683791650545,
+        "walk": 1.3592694949246622,
+        "jog": 1.1020071478245126,
+        "sprint": 1.1231327987478736,
+        "maxGripError": 4.791715106045551e-7
+      },
+      {
+        "file": "npc_maya.glb",
+        "maximumSourceAngleError": 0.00008231724038898506,
+        "walk": 1.0806159239544673,
+        "jog": 1.0945801448550612,
+        "sprint": 1.163007415379192,
+        "maxGripError": 3.6224537404374613e-7
+      },
+      {
+        "file": "npc_nadia.glb",
+        "maximumSourceAngleError": 0.00007731249187600222,
+        "walk": 1.0797712699243978,
+        "jog": 1.093724575813285,
+        "sprint": 1.1620983607570785,
+        "maxGripError": 3.502004534732027e-7
+      },
+      {
+        "file": "npc_rafi.glb",
+        "maximumSourceAngleError": 0.00020763381887887008,
+        "walk": 1.3538367180140332,
+        "jog": 1.0976026062597943,
+        "sprint": 1.1186438214263117,
+        "maxGripError": 4.733273156206461e-7
+      },
+      {
+        "file": "npc_rian.glb",
+        "maximumSourceAngleError": 0.00008610847956996785,
+        "walk": 1.0804640057141561,
+        "jog": 1.0944262634566848,
+        "sprint": 1.1628439141424471,
+        "maxGripError": 3.2270693423447985e-7
+      },
+      {
+        "file": "npc_rosa.glb",
+        "maximumSourceAngleError": 0.00008610847956996785,
+        "walk": 1.0715794840646766,
+        "jog": 1.0854269318917122,
+        "sprint": 1.1532819927128335,
+        "maxGripError": 3.442749042571021e-7
+      },
+      {
+        "file": "npc_sari.glb",
+        "maximumSourceAngleError": 0.00008148060708364659,
+        "walk": 1.0761587740208773,
+        "jog": 1.0900653975597445,
+        "sprint": 1.1582104303363914,
+        "maxGripError": 4.627929302763591e-7
+      },
+      {
+        "file": "npc_sora.glb",
+        "maximumSourceAngleError": 0.00007484045570101422,
+        "walk": 1.0830603884147345,
+        "jog": 1.0970561978205042,
+        "sprint": 1.1656382578745705,
+        "maxGripError": 4.983588488168996e-7
+      },
+      {
+        "file": "npc_tomas.glb",
+        "maximumSourceAngleError": 0.00020723321845236015,
+        "walk": 1.3450006717425789,
+        "jog": 1.0904389156259584,
+        "sprint": 1.1113428017125764,
+        "maxGripError": 3.32185157850075e-7
+      }
+    ],
+    "failures": []
+  },
+  "controllerValidation": {
+    "sourceRef": "0013b72f49b95ab28e1c6dbdff045bb0340fcf89",
+    "runner": "Actual Player.updateWalk + SelfAvatar.update + Object3D/Group; flat terrain and wall fixtures, no GPU",
+    "logs": [
+      {
+        "scenario": "W",
+        "speed": 2.9999999999979257,
+        "clip": "run_neutral_01",
+        "actualSpeed": 2.999999999997911,
+        "playbackRate": 1.1020071478237452,
+        "limited": false,
+        "version": 3
+      },
+      {
+        "scenario": "W+Shift",
+        "speed": 6.199999999997788,
+        "clip": "run_fast_01",
+        "actualSpeed": 6.199999999997772,
+        "playbackRate": 1.12313279874747,
+        "limited": false,
+        "version": 3
+      },
+      {
+        "scenario": "release",
+        "clip": "idle_neutral_01",
+        "actualSpeed": 4.701092848335975e-9,
+        "playbackRate": 1,
+        "limited": false,
+        "version": 3
+      },
+      {
+        "scenario": "S then release",
+        "headingBefore": 1.0867022107616121e-8,
+        "headingAfter": 1.6550452658433715e-16,
+        "rotationChange": -1.0867021942111594e-8,
+        "clip": "idle_neutral_01",
+        "actualSpeed": 2.2747670413991727e-9,
+        "playbackRate": 1,
+        "limited": false,
+        "version": 3
+      },
+      {
+        "scenario": "W into wall",
+        "z": -0.1,
+        "clip": "idle_neutral_01",
+        "actualSpeed": 0,
+        "playbackRate": 1,
+        "limited": false,
+        "version": 3
+      }
+    ],
+    "waypoint": {
+      "pathIndex": 1,
+      "moved": 0.02333333333333333
+    }
+  },
+  "negativeControl": {
+    "baseline": "8e6cdfdd09d4830df6637ecb4e3e86c1ba0eddcd",
+    "rejectedBySourceOracle": true,
+    "error": "Error: walk_neutral_01 Bip01 Pelvis differs from source by 8.698990411754423 degrees",
+    "normalMovement": {
+      "name": "walk_neutral_01",
+      "moving": true,
+      "speed": 3.1367758603101743
+    },
+    "sprint": {
+      "name": "walk_neutral_01",
+      "moving": true,
+      "speed": 6.482670111307693
+    }
+  },
+  "visualEvidence": {
+    "kind": "CPU-skinned triangle studio comparison",
+    "views": [
+      "old walk phase .25",
+      "corrected walk phase .25",
+      "authored run phase .25"
+    ],
+    "fullGame": false,
+    "webgpu": false
+  },
+  "stillNotRun": [
+    "Full browser/WebGPU game on new head",
+    "New Node CLI invocation in Windows",
+    "New Vite build",
+    "Full npm test",
+    "GitHub Actions",
+    "Blender export",
+    "Optional offline --write bake"
+  ],
+  "acceptance": "Source pose and controller regressions pass; user/browser visual acceptance still pending. Do not infer visual acceptance from test counts."
+}

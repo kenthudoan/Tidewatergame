@@ -1,6 +1,8 @@
 import { Mesh, BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vector3, Vector4, MathUtils } from '../engine/index.js';
 import { prepare, mergePrepared, cylinder, torus, sphere, rod, mat4, lathe, roundedBox, tube } from '../world/boat/GeoKit.js';
 import { createPropMaterial, createLineMaterial, PAT } from './GameMaterials.js';
+import { FishingPose, rodGripTargets } from './FishingPose.js';
+import { castPower } from './CastCharge.js';
 
 // The fishing rod in the player's hands, its line and the bobber.
 //
@@ -77,7 +79,7 @@ const _h = new Vector3();
 export const POSES = {
 	stowed: { elev: - 0.9, side: 0.35, hand: [ 0.3, - 0.62, - 0.25 ] },
 	idle: { elev: 0.46, side: 0.22, hand: [ 0.15, - 0.05, - 0.45 ] },
-	windup: { elev: 2.0, side: 0.12, hand: [ 0.22, - 0.08, - 0.2 ] },
+	windup: { elev: 1.3, side: 0.12, hand: [ 0.20, - 0.03, - 0.50 ] },
 	flick: { elev: 0.16, side: 0.14, hand: [ 0.18, - 0.12, - 0.55 ] },
 	follow: { elev: 0.24, side: 0.02, hand: [ 0.17, - 0.1, - 0.56 ] }, // follow-through: the rod points along the cast
 	floating: { elev: 0.4, side: 0.18, hand: [ 0.15, - 0.06, - 0.46 ] },
@@ -94,6 +96,8 @@ export class FishingRod {
 		// where the hands really are: first person = the camera, third person = the
 		// head (player.eyePos). Game wires this; null falls back to the camera.
 		this.eyeOf = null;
+		this.playerOf = null;
+		this.fishingPose = new FishingPose();
 		this.query = query;
 		this.terrain = terrain;
 		this.audio = audio;
@@ -128,6 +132,7 @@ export class FishingRod {
 		this.bail = 0; // 0 closed .. 1 open
 		this.bailTarget = 0;
 		this.crankRate = 0; // crank turns / s (smoothed)
+		this.leftGripBlend = 0; // support rear grip unless actively working the reel
 		this.lineFill = 1; // line left on the spool (1 = full)
 		this._lastOut = 0;
 
@@ -281,6 +286,17 @@ export class FishingRod {
 
 	}
 
+	aimDirection( out ) {
+		const player = this.playerOf ? this.playerOf() : null;
+		if(player && (player.mode==='walk'||player.mode==='deck') && this.fishingPose.yaw!==null)
+			return this.fishingPose.aimDirection(out);
+		return this.camera.getWorldDirection(out);
+	}
+
+	gripTargets( right, left ) {
+		rodGripTargets( this.rodMesh.matrix, this.crank, right, left, this.leftGripBlend );
+	}
+
 	// ---- actions (from the game)
 	startWindup() {
 
@@ -289,6 +305,11 @@ export class FishingRod {
 		this.power = 0;
 		return true;
 
+	}
+
+	cancelWindup() {
+		if(this.state!=='windup')return false;
+		this.power=0;this.setState('idle');return true;
 	}
 
 	release() {
@@ -342,13 +363,17 @@ export class FishingRod {
 	// ---- per frame. fight: { distance, tension, surge } while fighting
 	update( dt, { visible, fight = null } ) {
 
+		dt = Math.max( 0, Math.min( Number.isFinite(dt) ? dt : 0, 0.1 ) );
 		this.t += dt;
+		const reeling=this.state==='retrieving'||this.state==='fighting';
+		this.leftGripBlend += ((reeling?1:0)-this.leftGripBlend)*(1-Math.exp(-12*dt));
+		if(Math.abs(this.leftGripBlend-(reeling?1:0))<.001)this.leftGripBlend=reeling?1:0;
 		const cam = this.camera;
 		const eye = this.eyeOf ? this.eyeOf( _eyeV ) : cam.position;
 		const tipOld = _tipOld.copy( this.tip );
 
 		// charge while winding up
-		if ( this.state === 'windup' ) this.power = Math.min( 1, this.power + dt / 1.1 );
+		if ( this.state === 'windup' ) this.power = castPower(this.t);
 
 		// ---- rod pose
 		let target = POSES[ this.state ] || POSES.idle;
@@ -384,7 +409,10 @@ export class FishingRod {
 		_m.makeBasis( _x, _y, _z ).setPosition( _h.copy( p.hand ).addScaledVector( _y, - SEAT_Y ) );
 		// the pose is camera-space; in third person the same frame rides the eyes
 		_eyeM.compose( eye, cam.quaternion, _one );
-		this.rodMesh.matrix.multiplyMatrices( _eyeM, _m );
+		const player = this.playerOf ? this.playerOf() : null;
+		if ( player && ( player.mode === 'walk' || player.mode === 'deck' ) ) {
+			this.fishingPose.compose( this.rodMesh.matrix, player, p, elev, side, dt );
+		} else this.rodMesh.matrix.multiplyMatrices( _eyeM, _m );
 		this.rodMesh.matrixWorldNeedsUpdate = true;
 		this.rodMesh.visible = visible && ( this.equipped || p.elev > POSES.stowed.elev + 0.1 );
 
@@ -417,8 +445,12 @@ export class FishingRod {
 		}
 
 		const K = 250, C = 8; // ~2.5 Hz, lightly damped
-		this.bendVel += ( ( bendT - this.bend ) * K - this.bendVel * C ) * dt;
-		this.bend += this.bendVel * dt;
+		// Fixed-size spring substeps keep a slow frame from exploding the blank.
+		const steps = Math.max( 1, Math.ceil( dt * 120 ) ), h = dt / steps;
+		for ( let i = 0; i < steps; i ++ ) {
+			this.bendVel += ( ( bendT - this.bend ) * K - this.bendVel * C ) * h;
+			this.bend += this.bendVel * h;
+		}
 		this.load += ( loadT - this.load ) * ( 1 - Math.exp( - dt * 6 ) );
 		// bend direction: toward the bobber (rod space, across the blank) when the line is out,
 		// otherwise down toward the reel side (negative bend = loaded back up)
@@ -478,7 +510,7 @@ export class FishingRod {
 			// toward where you aim: the heading runs from the tip (off to the side of the view) to the
 			// point on the water straight ahead at the cast's reach, so the line leaves along the rod
 			// toward the crosshair instead of parallel to the view from the tip
-			const d = cam.getWorldDirection( _v );
+			const d = this.aimDirection( _v );
 			const hl = Math.max( Math.hypot( d.x, d.z ), 1e-3 );
 			const reach = this.castM * ( 0.35 + 0.65 * this.power );
 			const tx = eye.x + d.x / hl * reach - this.tip.x, tz = eye.z + d.z / hl * reach - this.tip.z;
@@ -555,7 +587,7 @@ export class FishingRod {
 			// lifted out and swung in to hang in front of you, a little right of centre and below eye level
 			const k = Math.min( 1, this.t / 0.6 );
 			const e = k * k * ( 3 - 2 * k );
-			const fwd = cam.getWorldDirection( _x ).setY( 0 ).normalize();
+			const fwd = this.aimDirection( _x ).setY( 0 ).normalize();
 			_v.copy( eye ).addScaledVector( fwd, 1.25 ).add( _h.set( - fwd.z, 0, fwd.x ).multiplyScalar( 0.15 ) );
 			_v.y += 0.12;
 			this.bobber.lerpVectors( this._landFrom || this.bobber, _v, e );
@@ -566,7 +598,7 @@ export class FishingRod {
 			// grabbed off the hook: the catch rides the line down to the backpack
 			const k = Math.min( 1, this.t / 0.5 );
 			const e = k * k * ( 3 - 2 * k );
-			const fwd = cam.getWorldDirection( _x ).setY( 0 ).normalize();
+			const fwd = this.aimDirection( _x ).setY( 0 ).normalize();
 			_v.copy( eye ).addScaledVector( fwd, 0.25 );
 			_v.y -= 0.55;
 			this.bobber.lerpVectors( this._stowFrom || this.bobber, _v, e );

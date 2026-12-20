@@ -1,0 +1,92 @@
+{
+  "upstream": {
+    "repo": "microsoft/Microsoft-Rocketbox",
+    "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9"
+  },
+  "provenance": [
+    {
+      "gender": "m",
+      "name": "idle_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+      "blob": "a2d92c3326a9c503af677c9fa6082387f060d6c4"
+    },
+    {
+      "gender": "m",
+      "name": "walk_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+      "blob": "33955a38a7db608935477e7a0fd605dee5230c0c"
+    },
+    {
+      "gender": "m",
+      "name": "sit_chair_idle_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_neutral_01.max.fbx",
+      "blob": "49c0a4e4d666e8d6582486b570a90cc18fd65167"
+    },
+    {
+      "gender": "m",
+      "name": "wave_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/m_wave_01.max.fbx",
+      "blob": "596c54bca6824ce663ac4239096b4c430b4e3d0b"
+    },
+    {
+      "gender": "m",
+      "name": "gestic_talk_relaxed_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/m_gestic_talk_relaxed_01.max.fbx",
+      "blob": "2e7a4bdc56399a294cd9f3241f5f0934b43cea93"
+    },
+    {
+      "gender": "m",
+      "name": "run_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_xy/m_run_neutral_01.max.fbx",
+      "blob": "409f02a546e6746f385e70a353b30c639fa3a99b"
+    },
+    {
+      "gender": "m",
+      "name": "run_fast_01",
+      "path": "Assets/Animations/all_animations_max_motextr_xy/m_run_fast_01.max.fbx",
+      "blob": "3c07e032de09173b6d9e0ffd6218943bc6ebcefd"
+    },
+    {
+      "gender": "f",
+      "name": "idle_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+      "blob": "aecf1d0089ccfc0c381d5395294bb1c8fe0e63ae"
+    },
+    {
+      "gender": "f",
+      "name": "walk_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+      "blob": "c4e604bcbcf46b032533707f2b10a7c4d0b4811c"
+    },
+    {
+      "gender": "f",
+      "name": "sit_chair_idle_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/f_sit_chair_idle_neutral_01.max.fbx",
+      "blob": "79951806bd33d35f8302d1d324ac9d265cc5f9dd"
+    },
+    {
+      "gender": "f",
+      "name": "wave_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/f_wave_01.max.fbx",
+      "blob": "e719cc1cfb2254275ea259ce54828743d904e3ea"
+    },
+    {
+      "gender": "f",
+      "name": "gestic_talk_relaxed_01",
+      "path": "Assets/Animations/all_animations_max_motextr_static/f_gestic_talk_relaxed_01.max.fbx",
+      "blob": "70c3de563c8e1da4fe1b986408a79c66f30115de"
+    },
+    {
+      "gender": "f",
+      "name": "run_neutral_01",
+      "path": "Assets/Animations/all_animations_max_motextr_xy/f_run_neutral_01.max.fbx",
+      "blob": "e7e2bfcc1d4a5f95d434e10aedaae04cdbecf675"
+    },
+    {
+      "gender": "f",
+      "name": "run_fast_01",
+      "path": "Assets/Animations/all_animations_max_motextr_xy/f_run_fast_01.max.fbx",
+      "blob": "0a0d4c80ef9e57d456b7f54f64cb5989c79a8fa8"
+    }
+  ]
+}
