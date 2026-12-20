@@ -31,8 +31,8 @@ export class FishingPose {
   this.x.set(Math.cos(side),0,-Math.sin(side));
   this.z.crossVectors(this.x,this.y).normalize();
   const lift=clamp((elev-0.8)*0.12,0,0.16);
-  this.hand.set(clamp(pose.hand.x*0.55,0.065,0.13),1.23+lift+(pose.hand.y+0.06)*0.5,
-   clamp(pose.hand.z*0.55,-0.31,-0.11));
+  this.hand.set(clamp(pose.hand.x*0.55,0.065,0.13),1.40+lift+(pose.hand.y+0.06)*0.5,
+   clamp(pose.hand.z*0.7,-0.39,-0.24));
   this.local.makeBasis(this.x,this.y,this.z).setPosition(this.hand.addScaledVector(this.y,-0.405));
   // Deck position is defined by the player's eye; walking uses the controller feet.
   const origin=player.position;
@@ -44,7 +44,7 @@ export class FishingPose {
  }
 }
 export function rodGripTargets(matrix, crank, right, left) {
- right.set(0,0.405,0).applyMatrix4(matrix);
+ right.set(0.018,0.405,0).applyMatrix4(matrix); // palm rests on grip surface, not inside its centre
  // Same crank pivot, rotation and knob centre as FishingRod's vertex shader.
  left.set(-0.05775,0.327-0.052*Math.cos(crank),-0.092-0.052*Math.sin(crank)).applyMatrix4(matrix);
 }

@@ -16,6 +16,7 @@ export class Input {
 		this.rightDown = false;
 		this.locked = false;
 		this.enabled = true;
+		this.pointerCancelled = false;
 
 		window.addEventListener( 'keydown', ( e ) => {
 
@@ -26,7 +27,7 @@ export class Input {
 
 		} );
 		window.addEventListener( 'keyup', ( e ) => this.keys.delete( e.code ) );
-		window.addEventListener( 'blur', () => this.keys.clear() );
+		window.addEventListener( 'blur', () => { this.keys.clear();this.pressed.clear();this.cancelPointer(); } );
 
 		dom.addEventListener( 'mousedown', ( e ) => {
 
@@ -60,10 +61,17 @@ export class Input {
 
 		document.addEventListener( 'pointerlockchange', () => {
 
+			const wasLocked=this.locked;
 			this.locked = document.pointerLockElement === dom;
+			if(wasLocked&&!this.locked)this.cancelPointer();
 
 		} );
 
+	}
+
+	cancelPointer() {
+		this.mouseDown=false;this.rightDown=false;this.look.x=0;this.look.y=0;this.wheel=0;
+		this.pointerCancelled=true;
 	}
 
 	requestLock() {

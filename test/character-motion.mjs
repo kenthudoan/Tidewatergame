@@ -1,3 +1,5 @@
+import { CharacterActionPose } from '../src/game/CharacterActionPose.js';
+import { runPresentationPoseCases } from './presentation-state-cases.mjs';
 // CPU regression suite. No WebGPU adapter, install script or image decoder required.
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseGLB } from '../src/engine/loaders/GLTF.js';
@@ -20,7 +22,7 @@ const oracle=JSON.parse(readFileSync(new URL('./fixtures/rocketbox-source-poses.
 const write=StorageBuffer.prototype.write;
 StorageBuffer.prototype.write=function(data){this.pendingData=data;};
 const dir=new URL('../public/models/characters/villagers/',import.meta.url);
-const api={SkinnedModel,Matrix4,Vector3,Quaternion,Group,FishingPose,rodGripTargets,FishingHands,skinnedBounds,locomotionChoice,playLocomotion,firstPersonArmIndices};
+const api={CharacterActionPose,SkinnedModel,Matrix4,Vector3,Quaternion,Group,FishingPose,rodGripTargets,FishingHands,skinnedBounds,locomotionChoice,playLocomotion,firstPersonArmIndices};
 try {
  const results=[];
  for(const file of readdirSync(dir).filter(f=>/^npc_.*\.glb$/.test(f)).sort()){
@@ -36,7 +38,9 @@ try {
   const bounds=skinnedBounds(model),scale=1.72/bounds.height;
   model.group.scale.setScalar(scale);model.group.position.y=-bounds.minY*scale;
   const qa=motionRegressionCases({...api,model},gltf,oracle[gltf.characterMotionProfile]);
-  results.push({file,sourceErrorDeg:qa.maximumSourceAngleError,walkRate:qa.walk,jogRate:qa.jog,sprintRate:qa.sprint});
+  model.layers=[];model.play('idle_neutral_01',{fade:0});model.update(0);
+  const actionPose=runPresentationPoseCases(api,model);
+  results.push({file,actionChecks:actionPose.checks,sourceErrorDeg:qa.maximumSourceAngleError,walkRate:qa.walk,jogRate:qa.jog,sprintRate:qa.sprint});
   if(file==='npc_mateo.glb')console.log('character-controller:',runControllerCases({Player,SelfAvatar,VillagerAgent,Vector3,Group},model));
  }
  console.table(results);

@@ -2,6 +2,7 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vect
 import { prepare, mergePrepared, cylinder, torus, sphere, rod, mat4, lathe, roundedBox, tube } from '../world/boat/GeoKit.js';
 import { createPropMaterial, createLineMaterial, PAT } from './GameMaterials.js';
 import { FishingPose, rodGripTargets } from './FishingPose.js';
+import { castPower } from './CastCharge.js';
 
 // The fishing rod in the player's hands, its line and the bobber.
 //
@@ -78,7 +79,7 @@ const _h = new Vector3();
 export const POSES = {
 	stowed: { elev: - 0.9, side: 0.35, hand: [ 0.3, - 0.62, - 0.25 ] },
 	idle: { elev: 0.46, side: 0.22, hand: [ 0.15, - 0.05, - 0.45 ] },
-	windup: { elev: 2.0, side: 0.12, hand: [ 0.22, - 0.08, - 0.2 ] },
+	windup: { elev: 1.3, side: 0.12, hand: [ 0.20, - 0.03, - 0.50 ] },
 	flick: { elev: 0.16, side: 0.14, hand: [ 0.18, - 0.12, - 0.55 ] },
 	follow: { elev: 0.24, side: 0.02, hand: [ 0.17, - 0.1, - 0.56 ] }, // follow-through: the rod points along the cast
 	floating: { elev: 0.4, side: 0.18, hand: [ 0.15, - 0.06, - 0.46 ] },
@@ -305,6 +306,11 @@ export class FishingRod {
 
 	}
 
+	cancelWindup() {
+		if(this.state!=='windup')return false;
+		this.power=0;this.setState('idle');return true;
+	}
+
 	release() {
 
 		if ( this.state !== 'windup' ) return false;
@@ -363,7 +369,7 @@ export class FishingRod {
 		const tipOld = _tipOld.copy( this.tip );
 
 		// charge while winding up
-		if ( this.state === 'windup' ) this.power = Math.min( 1, this.power + dt / 1.1 );
+		if ( this.state === 'windup' ) this.power = castPower(this.t);
 
 		// ---- rod pose
 		let target = POSES[ this.state ] || POSES.idle;

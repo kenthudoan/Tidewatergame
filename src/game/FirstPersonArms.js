@@ -2,7 +2,7 @@ import { Mesh } from '../engine/scene/Mesh.js';
 import { BufferGeometry } from '../engine/geometry/BufferGeometry.js';
 
 // Reuse the selected avatar's own skin, materials and joint buffer in first person.
-// Only triangles fully weighted to the arm subtrees are drawn: no face/torso clipping.
+// Arm-dominant triangles retain the sleeve blend at the shoulder; head/torso-only vertices stay excluded.
 export function firstPersonArmIndices(model, geometry) {
  const armNodes=new Set();
  const visit=i=>{armNodes.add(i);for(const c of model.gltf.nodes[i].children)visit(c);};
@@ -13,8 +13,9 @@ export function firstPersonArmIndices(model, geometry) {
  const count=geometry.attributes.position.count ?? geometry.attributes.position.array.length/3;
  const arm=new Uint8Array(count);
  for(let v=0;v<count;v++){
-  let weight=0;for(let k=0;k<4;k++)if(joints.has(si[v*4+k]))weight+=sw[v*4+k];
-  arm[v]=weight>0.97?1:0;
+  let weight=0,largest=-1,dominant=-1;
+  for(let k=0;k<4;k++){const w=sw[v*4+k],j=si[v*4+k];if(joints.has(j))weight+=w;if(w>largest){largest=w;dominant=j;}}
+  arm[v]=weight>0.55 && joints.has(dominant)?1:0;
  }
  const index=geometry.index?.array,result=[];
  const n=index?index.length:count;

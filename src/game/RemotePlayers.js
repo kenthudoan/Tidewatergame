@@ -9,6 +9,7 @@ import { TINTS } from '../net/characters.js';
 import { homeNameForPeer } from '../net/homes.js';
 import { WORLD } from '../world/WorldLayout.js';
 import { playLocomotion } from './CharacterLocomotion.js';
+import { CharacterActionPose } from './CharacterActionPose.js';
 
 const BASE_URL = ( ( import.meta.env && import.meta.env.BASE_URL ) || '/' );
 const NPC_HEIGHT = 1.72;
@@ -237,6 +238,8 @@ export class RemotePlayers {
 			model.group.scale.setScalar( s );
 			if ( Number.isFinite( b.minY ) ) model.group.position.y = Math.min( 0.4, Math.max( - 0.4, - b.minY * s ) );
 			r.model = model;
+			r.actions = new CharacterActionPose(model);
+			model.poseModifier=()=>r.actions.apply();
 			r.anim = idle && model.clips.has( idle ) ? idle : null;
 			if ( this.peers.has( r.key ) ) this.app?.scene?.add( model.group );
 
@@ -356,12 +359,15 @@ export class RemotePlayers {
 					const actual=dt>0&&moved<2&&r.mode!=='swim'?moved/dt:0;
 					r.motion=playLocomotion(m,K,actual,r.motion,{dt});r.anim=r.motion.layer;
 				}
-				m.update( dt );
 				const g = m.group;
 				// the measured foot-offset set at load time rides on top of the peer position
 				if ( g.userData.baseY === undefined ) g.userData.baseY = g.position.y;
 				g.position.set( r.pos.x, r.pos.y + g.userData.baseY, r.pos.z );
-				g.rotation.y = r.yaw;
+				g.rotation.set(0,r.yaw,0);g.userData.bodyYaw=r.yaw;
+				const state={mode:r.mode,grounded:true,position:r.pos,velocity:r.vel,pitch:0,floating:true};
+				r.actions?.update(dt,state,Math.hypot(r.vel.x,r.vel.z));
+				m.update(dt);
+				r.actions?.place(state);
 
 			}
 			this._updateTag( r );

@@ -6,7 +6,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node test/game-logic.mjs && node test/engine-smoke.mjs && node test/engine-loop.mjs && node test/renderer-collection.mjs && node test/first-run-mission.mjs && node test/side-quests.mjs && node test/trading.mjs && npm run test:characters",
-    "test:characters": "node test/character-motion.mjs && node test/character-behavior.mjs"
+    "test:characters": "node test/character-motion.mjs && node test/character-behavior.mjs && node test/presentation-state.mjs"
   },
   "devDependencies": {
     "vite": "^8.3.0",

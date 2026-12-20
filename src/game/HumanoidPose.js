@@ -1,3 +1,4 @@
+import { calibrateGrip } from './FishingGrip.js';
 import { Matrix4, Quaternion, Vector3 } from '../engine/math/index.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -89,17 +90,12 @@ export class FishingHands {
     // Hand-space palm frame -> rod-space palm frame. No model-specific Euler offsets.
     align.setFromRotationMatrix(this.basis).invert();
     const desiredAcross=side==='R'?new Vector3(0,1,0):new Vector3(-1,0,0);
-    const desiredForward=new Vector3(0,0,-1);
+    const desiredForward=side==='R'?new Vector3(-1,0,0):new Vector3(0,0,-1);
     this.normal.crossVectors(desiredAcross,desiredForward);
     this.basis.makeBasis(desiredAcross,desiredForward,this.normal);
     align.premultiply(this.q2.setFromRotationMatrix(this.basis));
-    for(let f=1;f<=4;f++)for(let joint=0;joint<3;joint++){
-     const id=find('Finger'+f+(joint?joint:''));
-     if(id<0)continue;
-     const axis=this.across.clone().applyQuaternion(this.q);
-     rotation(model,id,this.q2,this.matrix).invert();axis.applyQuaternion(this.q2).normalize();
-     fingers.push({id,axis,angle:(side==='R'?1:-1)*(joint?0.95:0.6)});
-    }
+    const grasp=calibrateGrip(model,ik.hand,palm,align,side,this.across);
+    fingers.push(...grasp.fingers);ik.graspStats=grasp.stats;
    }
    return {side,ik,palm,align,fingers};
   });

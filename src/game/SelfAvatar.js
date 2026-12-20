@@ -10,6 +10,7 @@ import { Vector3 } from '../engine/math/index.js';
 import { playLocomotion, turnToward } from './CharacterLocomotion.js';
 import { FishingHands } from './HumanoidPose.js';
 import { buildFirstPersonArms } from './FirstPersonArms.js';
+import { CharacterActionPose } from './CharacterActionPose.js';
 
 const BASE_URL = ( ( import.meta.env && import.meta.env.BASE_URL ) || '/' );
 const NPC_HEIGHT = 1.72;
@@ -86,7 +87,8 @@ export class SelfAvatar {
 			this._anim = model.layers.find( l => l.target === 1 ) || null;
 			this._arms = buildFirstPersonArms( model );
 			this._hands = new FishingHands( model );
-			model.poseModifier = () => this._hands.apply();
+			this._actions = new CharacterActionPose( model );
+			model.poseModifier = () => { this._actions.apply(); this._hands.apply(); };
 			this._lastPosition = null;
 			this._facing = null;
 			this._motion = null;
@@ -131,11 +133,15 @@ export class SelfAvatar {
 		}
 		if(!this._lastPosition)this._lastPosition=new Vector3();
 		this._lastPosition.copy(p.position);
+		this._actions?.update(dt,p,speed);
+		this._hands.setRod(rod,dt,holding);
+		if(p.mode==='swim')this._hands.weight=0;
 		if(!on){m.hold();return;}
 		for(const mesh of m.meshes)mesh.visible=third;
 		for(const mesh of this._arms)mesh.visible=!third;
 		if(g.userData.baseY===undefined)g.userData.baseY=g.position.y;
 		g.position.set(p.position.x,p.position.y+g.userData.baseY,p.position.z);
+		g.rotation.set(0,g.userData.bodyYaw ?? g.rotation.y,0);
 		// While angling, body turn and rod aim share one bounded frame.
 		if(holding && rod.fishingPose.bodyYaw!==null){g.rotation.y=rod.fishingPose.bodyYaw;this._facing=g.rotation.y;}
 		else {
@@ -145,14 +151,16 @@ export class SelfAvatar {
 			if(speed>0.12)this._facing=Math.atan2(dx,dz);
 			g.rotation.y=firstFacing?this._facing:turnToward(g.rotation.y,this._facing,dt,5);
 		}
-		// Do not keep walking in mid-air or when the controller is in swimming mode.
+		g.userData.bodyYaw=g.rotation.y;
+		// Grounded locomotion stays unchanged; airborne/swimming get a separate pose layer.
 		// Dedicated swim/jump clips can be added without treating them as a walking cycle.
 		const groundMove=p.mode==='walk'&&p.grounded!==false;
 		this._motion=playLocomotion(m,this.spec.clips,groundMove?speed:0,this._motion,{dt,stopGrace:groundMove?0.08:0});
 		g.userData.motion={clip:this._motion.name,actualSpeed:speed,playbackRate:this._motion.speed,limited:this._motion.limited,version:m.gltf.characterMotionVersion};
 		this._anim=this._motion.layer;
 		g.updateMatrixWorld(true);
-		this._hands.setRod(rod,dt,holding);
 		m.update(dt);
+		this._actions?.place(p);
+		g.userData.action=this._actions?.state||'grounded';
 	}
 }

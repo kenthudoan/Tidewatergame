@@ -1,3 +1,4 @@
+import { updateCastMeter } from './CastCharge.js';
 import { FISH, ITEMS, fishLengthCm } from './FishTable.js';
 import { UPGRADES, nextLevel, FUEL_PRICE } from './Gear.js';
 import { FishPortrait } from './FishPortrait.js';
@@ -81,10 +82,14 @@ const CSS = /* css */`
 	color: var(--tw-sun); text-shadow: 0 0 18px rgba(var(--tw-sun-rgb), 0.8), 0 2px 4px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
 	transition: opacity 120ms, transform 200ms var(--tw-ease); }
 .gm-bite.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.gm-cast { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); width: calc(140 * var(--tw-u)); height: calc(5 * var(--tw-u));
-	border-radius: 2px; background: var(--tw-fill-2); overflow: hidden; opacity: 0; transition: opacity var(--tw-fast); pointer-events: none; }
-.gm-cast.is-on { opacity: 1; }
-.gm-cast > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--tw-aqua), var(--tw-sun)); }
+.gm-cast { position: absolute; left: 50%; bottom: calc(max(calc(72 * var(--tw-u)), 13vh) + calc(58 * var(--tw-u))); transform: translateX(-50%);
+ width: calc(190 * var(--tw-u)); padding: var(--tw-2) var(--tw-3); border-radius: 3px;
+ background: rgba(22,28,26,.82); color: var(--tw-ink); opacity: 0; visibility: hidden; pointer-events: none; }
+.gm-cast.is-on { opacity: 1; visibility: visible; }
+.gm-cast-label { display: block; font: 500 var(--tw-fs-sm) var(--tw-font); margin-bottom: 6px; }
+.gm-cast-track { display:block; height:6px; background:var(--tw-fill-2); border-radius:2px; overflow:hidden; }
+.gm-cast-fill { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left center; will-change:transform; background:linear-gradient(90deg,var(--tw-aqua),var(--tw-sun)); }
+.gm-cast.is-full .gm-cast-label { color:var(--tw-sun); }
 .gm-dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255,255,255,0.7); box-shadow: 0 0 3px rgba(0,0,0,0.6); opacity: 0; pointer-events: none; }
 .gm-dot.is-on { opacity: 1; }
 .gm-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -48%); width: calc(420 * var(--tw-u)); max-height: 70vh; display: flex; flex-direction: column;
@@ -396,8 +401,11 @@ export class GameHUD {
 		this.fStam = this.fight.querySelector( '.gm-stamina-bar > span' );
 
 		this.bite = h( 'div', 'gm-bite', '!' );
-		this.cast = h( 'div', 'gm-cast', '<span></span>' );
-		this.castBar = this.cast.firstChild;
+		this.cast = h( 'div', 'gm-cast', '<span class="gm-cast-label">Cast power 0%</span><span class="gm-cast-track"><span class="gm-cast-fill"></span></span>' );
+		this.castBar = this.cast.querySelector('.gm-cast-fill');
+		this.castLabel = this.cast.querySelector('.gm-cast-label');
+		this.cast.setAttribute('role','progressbar');this.cast.setAttribute('aria-label','Cast power');
+		this.cast.setAttribute('aria-valuemin','0');this.cast.setAttribute('aria-valuemax','100');
 		// held breath (bottom right): label, bar and the seconds of air left
 		this.breathEl = h( 'div', 'gm-breath tw-glass', `<span class="gm-breath-label">Air</span><span class="gm-breath-bar"><span></span></span><b class="gm-breath-t">30s</b>` );
 		this.breathBar = this.breathEl.querySelector( '.gm-breath-bar > span' );
@@ -735,8 +743,7 @@ export class GameHUD {
 		}
 
 		this.bite.classList.toggle( 'is-on', !! bite );
-		this.cast.classList.toggle( 'is-on', !! casting );
-		if ( casting ) this.castBar.style.width = `${ power * 100 }%`;
+		updateCastMeter(this.cast,this.castBar,this.castLabel,casting,power);
 		this.dot.classList.toggle( 'is-on', !! aiming && ! this.invOpen && ! this.standOpen && ! this.craftOpen );
 
 	}
