@@ -1,6 +1,7 @@
 import { Mesh, BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vector3, Vector4, MathUtils } from '../engine/index.js';
 import { prepare, mergePrepared, cylinder, torus, sphere, rod, mat4, lathe, roundedBox, tube } from '../world/boat/GeoKit.js';
 import { createPropMaterial, createLineMaterial, PAT } from './GameMaterials.js';
+import { FishingPose, rodGripTargets } from './FishingPose.js';
 
 // The fishing rod in the player's hands, its line and the bobber.
 //
@@ -94,6 +95,8 @@ export class FishingRod {
 		// where the hands really are: first person = the camera, third person = the
 		// head (player.eyePos). Game wires this; null falls back to the camera.
 		this.eyeOf = null;
+		this.playerOf = null;
+		this.fishingPose = new FishingPose();
 		this.query = query;
 		this.terrain = terrain;
 		this.audio = audio;
@@ -281,6 +284,10 @@ export class FishingRod {
 
 	}
 
+	gripTargets( right, left ) {
+		rodGripTargets( this.rodMesh.matrix, this.crank, right, left );
+	}
+
 	// ---- actions (from the game)
 	startWindup() {
 
@@ -342,6 +349,7 @@ export class FishingRod {
 	// ---- per frame. fight: { distance, tension, surge } while fighting
 	update( dt, { visible, fight = null } ) {
 
+		dt = Math.max( 0, Math.min( Number.isFinite(dt) ? dt : 0, 0.1 ) );
 		this.t += dt;
 		const cam = this.camera;
 		const eye = this.eyeOf ? this.eyeOf( _eyeV ) : cam.position;
@@ -384,7 +392,10 @@ export class FishingRod {
 		_m.makeBasis( _x, _y, _z ).setPosition( _h.copy( p.hand ).addScaledVector( _y, - SEAT_Y ) );
 		// the pose is camera-space; in third person the same frame rides the eyes
 		_eyeM.compose( eye, cam.quaternion, _one );
-		this.rodMesh.matrix.multiplyMatrices( _eyeM, _m );
+		const player = this.playerOf ? this.playerOf() : null;
+		if ( player && ( player.mode === 'walk' || player.mode === 'deck' ) ) {
+			this.fishingPose.compose( this.rodMesh.matrix, player, p, elev, side, dt );
+		} else this.rodMesh.matrix.multiplyMatrices( _eyeM, _m );
 		this.rodMesh.matrixWorldNeedsUpdate = true;
 		this.rodMesh.visible = visible && ( this.equipped || p.elev > POSES.stowed.elev + 0.1 );
 
@@ -417,8 +428,12 @@ export class FishingRod {
 		}
 
 		const K = 250, C = 8; // ~2.5 Hz, lightly damped
-		this.bendVel += ( ( bendT - this.bend ) * K - this.bendVel * C ) * dt;
-		this.bend += this.bendVel * dt;
+		// Fixed-size spring substeps keep a slow frame from exploding the blank.
+		const steps = Math.max( 1, Math.ceil( dt * 120 ) ), h = dt / steps;
+		for ( let i = 0; i < steps; i ++ ) {
+			this.bendVel += ( ( bendT - this.bend ) * K - this.bendVel * C ) * h;
+			this.bend += this.bendVel * h;
+		}
 		this.load += ( loadT - this.load ) * ( 1 - Math.exp( - dt * 6 ) );
 		// bend direction: toward the bobber (rod space, across the blank) when the line is out,
 		// otherwise down toward the reel side (negative bend = loaded back up)

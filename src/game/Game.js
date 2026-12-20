@@ -73,6 +73,7 @@ export class Game {
 		this.rod = new FishingRod( { scene: app.scene, camera: app.camera, query: app.query, terrain: app.terrainData, audio: app.audio } );
 		// the rod lives in the hands: in third person that frame is the head, not the lens
 		this.rod.eyeOf = ( out ) => out.copy( app.player.eyePos || app.camera.position );
+		this.rod.playerOf = () => app.player;
 		this.rod.onLand = ( where ) => this.onBobberLanded( where );
 		this.stand = new FishStand( { scene: app.scene, terrain: app.terrainData, colliders: app.colliders } );
 		this.display = new CatchDisplay( { scene: app.scene, stall: this.stand.iceFish() } );

@@ -176,7 +176,7 @@ export function parseGLB( buffer ) {
 
 		}
 
-		return { name: an.name || 'clip', duration, channels };
+		return { name: an.name || 'clip', duration, channels, motion: an.extras?.tidewaterMotion || null };
 
 	} );
 
