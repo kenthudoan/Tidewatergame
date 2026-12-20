@@ -38,3 +38,7 @@ exports a single GLB per character.
 Microsoft Rocketbox is released under the **MIT License**
 (see `../LICENSE-Rocketbox.md`) — free for commercial use with the copyright
 notice retained.
+
+## Shared locomotion data
+
+`src/engine/loaders/RocketboxMotionData.js` contains derived first-pose and running animation samples from the same Microsoft Rocketbox library, at upstream commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`. The Microsoft MIT copyright/license in `../LICENSE-Rocketbox.md` also applies to these derived samples. Exact FBX paths and Git blob hashes are retained in `docs/qa/rocketbox-motion-provenance.json`.

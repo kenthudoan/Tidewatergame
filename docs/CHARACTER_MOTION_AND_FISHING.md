@@ -1,3 +1,5 @@
+> **Superseded after user rejection of 8e6cdfd.** The prior CPU results below did not validate natural movement. Read `docs/CHARACTER_MOTION_REGRESSION_V3.md` for the per-clip retarget/run repair and `docs/qa/character-motion-regression-v3.json` for current evidence.
+
 # Character motion and fishing-hand upgrade
 
 Baseline: `0f5162dbb2b8290e6d45030a263c424a120ce39a`  
