@@ -284,6 +284,13 @@ export class FishingRod {
 
 	}
 
+	aimDirection( out ) {
+		const player = this.playerOf ? this.playerOf() : null;
+		if(player && (player.mode==='walk'||player.mode==='deck') && this.fishingPose.yaw!==null)
+			return this.fishingPose.aimDirection(out);
+		return this.camera.getWorldDirection(out);
+	}
+
 	gripTargets( right, left ) {
 		rodGripTargets( this.rodMesh.matrix, this.crank, right, left );
 	}
@@ -493,7 +500,7 @@ export class FishingRod {
 			// toward where you aim: the heading runs from the tip (off to the side of the view) to the
 			// point on the water straight ahead at the cast's reach, so the line leaves along the rod
 			// toward the crosshair instead of parallel to the view from the tip
-			const d = cam.getWorldDirection( _v );
+			const d = this.aimDirection( _v );
 			const hl = Math.max( Math.hypot( d.x, d.z ), 1e-3 );
 			const reach = this.castM * ( 0.35 + 0.65 * this.power );
 			const tx = eye.x + d.x / hl * reach - this.tip.x, tz = eye.z + d.z / hl * reach - this.tip.z;
@@ -570,7 +577,7 @@ export class FishingRod {
 			// lifted out and swung in to hang in front of you, a little right of centre and below eye level
 			const k = Math.min( 1, this.t / 0.6 );
 			const e = k * k * ( 3 - 2 * k );
-			const fwd = cam.getWorldDirection( _x ).setY( 0 ).normalize();
+			const fwd = this.aimDirection( _x ).setY( 0 ).normalize();
 			_v.copy( eye ).addScaledVector( fwd, 1.25 ).add( _h.set( - fwd.z, 0, fwd.x ).multiplyScalar( 0.15 ) );
 			_v.y += 0.12;
 			this.bobber.lerpVectors( this._landFrom || this.bobber, _v, e );
@@ -581,7 +588,7 @@ export class FishingRod {
 			// grabbed off the hook: the catch rides the line down to the backpack
 			const k = Math.min( 1, this.t / 0.5 );
 			const e = k * k * ( 3 - 2 * k );
-			const fwd = cam.getWorldDirection( _x ).setY( 0 ).normalize();
+			const fwd = this.aimDirection( _x ).setY( 0 ).normalize();
 			_v.copy( eye ).addScaledVector( fwd, 0.25 );
 			_v.y -= 0.55;
 			this.bobber.lerpVectors( this._stowFrom || this.bobber, _v, e );

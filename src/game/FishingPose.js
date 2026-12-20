@@ -11,6 +11,10 @@ export class FishingPose {
   this.x=new Vector3(); this.y=new Vector3(); this.z=new Vector3(); this.hand=new Vector3();
   this.one=new Vector3(1,1,1);
  }
+ aimDirection(out) {
+  const yaw=this.aimYaw ?? this.yaw ?? 0,pitch=this.pitch;
+  return out.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+ }
  compose(out, player, pose, elev, side, dt) {
   const yaw=Number.isFinite(player.yaw)?player.yaw:0;
   if(this.yaw===null){this.yaw=yaw;this.bodyYaw=yaw+Math.PI;this.pitch=clamp(player.pitch||0,-0.65,0.7);}
@@ -19,6 +23,7 @@ export class FishingPose {
   // Never wind the arms around the torso when the mouse turns faster than the body.
   const rel=Math.atan2(Math.sin(this.yaw+Math.PI-this.bodyYaw),Math.cos(this.yaw+Math.PI-this.bodyYaw));
   const aimYaw=this.bodyYaw-Math.PI+clamp(rel,-0.65,0.65);
+  this.aimYaw=aimYaw;
   this.pitch+=(clamp(player.pitch||0,-0.65,0.7)-this.pitch)*(1-Math.exp(-10*dt));
   const a=clamp(elev+this.pitch,-0.8,2.35);
   // Analytic orthonormal basis remains valid when the rod crosses vertical.
