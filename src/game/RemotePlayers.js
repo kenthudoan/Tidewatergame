@@ -352,7 +352,11 @@ export class RemotePlayers {
 
 				const m = r.model;
 				const K = r.spec.clips;
-				if(r.sit && K.sit && m.clips.has(K.sit)) {
+				const actionState={mode:r.mode,grounded:true,position:r.pos,velocity:r.vel,pitch:0,floating:true};
+				r.actions?.update(dt,actionState,Math.hypot(r.vel.x,r.vel.z));
+				const actionLayer=r.actions?.select();
+				if(actionLayer){r.anim=actionLayer;r.motion=null;}
+				else if(r.sit && K.sit && m.clips.has(K.sit)) {
 					r.anim=m.play(K.sit,{fade:0.35,loop:true});r.motion=null;
 				} else {
 					const moved=Math.hypot(r.pos.x-oldX,r.pos.z-oldZ);
@@ -364,10 +368,9 @@ export class RemotePlayers {
 				if ( g.userData.baseY === undefined ) g.userData.baseY = g.position.y;
 				g.position.set( r.pos.x, r.pos.y + g.userData.baseY, r.pos.z );
 				g.rotation.set(0,r.yaw,0);g.userData.bodyYaw=r.yaw;
-				const state={mode:r.mode,grounded:true,position:r.pos,velocity:r.vel,pitch:0,floating:true};
-				r.actions?.update(dt,state,Math.hypot(r.vel.x,r.vel.z));
+
 				m.update(dt);
-				r.actions?.place(state);
+				r.actions?.place(actionState);
 
 			}
 			this._updateTag( r );

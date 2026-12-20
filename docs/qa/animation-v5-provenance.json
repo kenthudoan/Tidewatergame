@@ -1,0 +1,65 @@
+{
+  "authoredActions": {
+    "repo": "StarKnightt/island",
+    "commit": "c3f1b27b45581b31ae2f5a88ab1874ff64c6d0a6",
+    "asset": "public/assets/character/hero.glb",
+    "blob": "073d9c4212585a2fbee6be299c2d15f7f1999a75",
+    "originalAuthor": "Quaternius",
+    "license": "CC0-1.0; MIT for retargeting contribution",
+    "decoder": {
+      "repo": "zeux/meshoptimizer",
+      "commit": "67a14bf4845963b35b67f857234ab3baf62260d9"
+    },
+    "sourceCreditsPath": "CREDITS.md",
+    "includedClips": [
+      {
+        "name": "jump_start",
+        "duration": 1.3333334
+      },
+      {
+        "name": "fall",
+        "duration": 2.5
+      },
+      {
+        "name": "land",
+        "duration": 1.2666667
+      },
+      {
+        "name": "swim",
+        "duration": 1.3333334
+      },
+      {
+        "name": "tread",
+        "duration": 3.3333333
+      }
+    ],
+    "originalPack": "Quaternius Universal Animation Library, CC0",
+    "importScope": "Animation samples only; no external character geometry, outfit, textures, gameplay or fonts copied."
+  },
+  "grasp": {
+    "repo": "microsoft/Microsoft-Rocketbox",
+    "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+    "license": "MIT (existing public/models/characters/LICENSE-Rocketbox.md)",
+    "m": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/m_hold_bag_idle.max.fbx",
+      "blob": "326f8ec7ad164ee6523c16a49687a486670313c8",
+      "referenceHand": "L",
+      "time": 0
+    },
+    "f": {
+      "file": "Assets/Animations/all_animations_max_motextr_static/f_hold_bag_idle_01.max.fbx",
+      "blob": "03cace9fa43d0a57d6ed777f3cd4a46415d98bc2",
+      "referenceHand": "R",
+      "time": 0
+    },
+    "note": "The opposite hand mirrors the coherent authored pose. This is a bag-handle grasp reference adapted to rod/knob geometry, not a claim of dedicated fishing mocap."
+  },
+  "extraction": {
+    "decoderRepo": "zeux/meshoptimizer",
+    "decoderCommit": "67a14bf4845963b35b67f857234ab3baf62260d9",
+    "decoderBlob": "0d5a72221a121dae37a9d4022ce9a2c38853aa80",
+    "runtimeDecoder": false,
+    "tool": "tools/characters/extract-authored-actions.mjs",
+    "pinnedSourceVerified": true
+  }
+}

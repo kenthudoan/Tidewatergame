@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-21",
+  "baseline": "426117732ed2acb53ce40efbe696047633be583d",
+  "stagedHarness": "c2596e796dbb482b8b804258ca836c85d8f712ea",
+  "userFeedback": "4261177 grasp still deformed, procedural swim/jump visually rejected; accepted walk/run must remain unchanged.",
+  "diagnosis": {
+    "oldGraspExample": {
+      "R_wristDegrees": 178.05,
+      "L_wristDegrees": 142.59,
+      "meaning": "Quaternion difference from neutral local wrist, not a clinical anatomical measurement."
+    },
+    "oldActions": "Small procedural limb oscillations were not a substitute for a complete swim/takeoff/flight/landing animation."
+  },
+  "modelResults": {
+    "baseline": "426117732ed2acb53ce40efbe696047633be583d",
+    "results": [
+      {
+        "file": "npc_bram.glb",
+        "gripErrorMetres": 8.761355448220134e-7,
+        "maxWristDegrees": 82.00286941256383,
+        "strokeExcursionMetres": 1.0501997722423586,
+        "groundSourceAngleErrorDeg": 0.0002115636624622494,
+        "jogRate": 1.091787365471953,
+        "sprintRate": 1.1127171015549076
+      },
+      {
+        "file": "npc_clara.glb",
+        "gripErrorMetres": 0.0019580813538695487,
+        "maxWristDegrees": 102.54209400493366,
+        "strokeExcursionMetres": 0.9360574802787696,
+        "groundSourceAngleErrorDeg": 0.00007731249187600222,
+        "jogRate": 1.0935260431340992,
+        "sprintRate": 1.161887416881316
+      },
+      {
+        "file": "npc_elena.glb",
+        "gripErrorMetres": 0.002300157506293428,
+        "maxWristDegrees": 101.25000062869937,
+        "strokeExcursionMetres": 0.931490166404155,
+        "groundSourceAngleErrorDeg": 0.00007731249187600222,
+        "jogRate": 1.09888785676262,
+        "sprintRate": 1.1675844222939955
+      },
+      {
+        "file": "npc_lukas.glb",
+        "gripErrorMetres": 0.0000010121958407485857,
+        "maxWristDegrees": 81.45032607359802,
+        "strokeExcursionMetres": 1.0475534866915432,
+        "groundSourceAngleErrorDeg": 0.00022174459235678202,
+        "jogRate": 1.0945458313316256,
+        "sprintRate": 1.115528447640403
+      },
+      {
+        "file": "npc_mateo.glb",
+        "gripErrorMetres": 8.622504485110883e-7,
+        "maxWristDegrees": 79.99531363457785,
+        "strokeExcursionMetres": 1.0404604436686373,
+        "groundSourceAngleErrorDeg": 0.00020736683791650545,
+        "jogRate": 1.1020071478245126,
+        "sprintRate": 1.1231327987478736
+      },
+      {
+        "file": "npc_maya.glb",
+        "gripErrorMetres": 0.001315863306250944,
+        "maxWristDegrees": 100.62016500121835,
+        "strokeExcursionMetres": 0.9351566260064264,
+        "groundSourceAngleErrorDeg": 0.00008231724038898506,
+        "jogRate": 1.0945801448550612,
+        "sprintRate": 1.163007415379192
+      },
+      {
+        "file": "npc_nadia.glb",
+        "gripErrorMetres": 0.0009129912209211515,
+        "maxWristDegrees": 100.09569701378771,
+        "strokeExcursionMetres": 0.935887567301096,
+        "groundSourceAngleErrorDeg": 0.00007731249187600222,
+        "jogRate": 1.093724575813285,
+        "sprintRate": 1.1620983607570785
+      },
+      {
+        "file": "npc_rafi.glb",
+        "gripErrorMetres": 6.764546420134904e-7,
+        "maxWristDegrees": 80.85857098768331,
+        "strokeExcursionMetres": 1.0446358992378117,
+        "groundSourceAngleErrorDeg": 0.00020763381887887008,
+        "jogRate": 1.0976026062597943,
+        "sprintRate": 1.1186438214263117
+      },
+      {
+        "file": "npc_rian.glb",
+        "gripErrorMetres": 0.000948737239730633,
+        "maxWristDegrees": 99.93086685957809,
+        "strokeExcursionMetres": 0.935288074581996,
+        "groundSourceAngleErrorDeg": 0.00008610847956996785,
+        "jogRate": 1.0944262634566848,
+        "sprintRate": 1.1628439141424471
+      },
+      {
+        "file": "npc_rosa.glb",
+        "gripErrorMetres": 0.0005705252210284653,
+        "maxWristDegrees": 102.29383492981226,
+        "strokeExcursionMetres": 0.9430425970142515,
+        "groundSourceAngleErrorDeg": 0.00008610847956996785,
+        "jogRate": 1.0854269318917122,
+        "sprintRate": 1.1532819927128335
+      },
+      {
+        "file": "npc_sari.glb",
+        "gripErrorMetres": 0.0007919607042154737,
+        "maxWristDegrees": 101.11560230550377,
+        "strokeExcursionMetres": 0.9390289598364854,
+        "groundSourceAngleErrorDeg": 0.00008148060708364659,
+        "jogRate": 1.0900653975597445,
+        "sprintRate": 1.1582104303363914
+      },
+      {
+        "file": "npc_sora.glb",
+        "gripErrorMetres": 0.0010535992407363097,
+        "maxWristDegrees": 99.2469884044915,
+        "strokeExcursionMetres": 0.9330461351375576,
+        "groundSourceAngleErrorDeg": 0.00007484045570101422,
+        "jogRate": 1.0970561978205042,
+        "sprintRate": 1.1656382578745705
+      },
+      {
+        "file": "npc_tomas.glb",
+        "gripErrorMetres": 4.798446179152589e-7,
+        "maxWristDegrees": 82.18167424693738,
+        "strokeExcursionMetres": 1.0514987541644834,
+        "groundSourceAngleErrorDeg": 0.00020723321845236015,
+        "jogRate": 1.0904389156259584,
+        "sprintRate": 1.1113428017125764
+      }
+    ],
+    "failures": [],
+    "runner": "CPU production pose and scene code; GPU storage writes substituted. Not browser rendering."
+  },
+  "controller": {
+    "harness": "b335149e7a238886a1132ac5c0ebcc87a465255f",
+    "result": {
+      "states": [
+        "grounded",
+        "jump-rise",
+        "jump-fall",
+        "landing"
+      ],
+      "clips": [
+        "idle_neutral_01",
+        "action_jump_start",
+        "action_fall",
+        "action_land"
+      ],
+      "apex": 1.0403166666666668,
+      "minimumLandingHip": 0.4141012155875729,
+      "strokeExcursion": 1.0401134661896272,
+      "maxEyeError": 1.3877787807814457e-16
+    },
+    "renderer": "CPU integration; GPU writes substituted"
+  },
+  "sourceImport": "Five complete authored action clips; rest-space delta retarget per avatar; no replacement of accepted ground clips.",
+  "inspected": "Untextured CPU geometry comparison exposed a raised left elbow. Added torso/back/height penalties and re-ran all 13 avatars. Full textured browser appearance remains unverified.",
+  "browserLab": {
+    "path": "test/animation-review.html",
+    "implementation": "Production WebGPU renderer/materials/rigs with isolated fixtures, pause/step/character/view/action selectors and frame export",
+    "executed": false
+  },
+  "notRun": [
+    "New Windows Node CLI",
+    "Vite build",
+    "Full npm test",
+    "Full-game WebGPU",
+    "Animation review page in an actual browser",
+    "Offline extractor CLI invocation"
+  ],
+  "acceptance": "CPU regressions pass, but natural-looking textured hands and entire gameplay transitions are not certified. PR remains unmerged."
+}

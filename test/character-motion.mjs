@@ -1,3 +1,4 @@
+import { runActionControllerCases } from './action-controller-cases.mjs';
 import { CharacterActionPose } from '../src/game/CharacterActionPose.js';
 import { runPresentationPoseCases } from './presentation-state-cases.mjs';
 // CPU regression suite. No WebGPU adapter, install script or image decoder required.
@@ -41,7 +42,10 @@ try {
   model.layers=[];model.play('idle_neutral_01',{fade:0});model.update(0);
   const actionPose=runPresentationPoseCases(api,model);
   results.push({file,actionChecks:actionPose.checks,sourceErrorDeg:qa.maximumSourceAngleError,walkRate:qa.walk,jogRate:qa.jog,sprintRate:qa.sprint});
-  if(file==='npc_mateo.glb')console.log('character-controller:',runControllerCases({Player,SelfAvatar,VillagerAgent,Vector3,Group},model));
+  if(file==='npc_mateo.glb'){
+   console.log('character-controller:',runControllerCases({Player,SelfAvatar,VillagerAgent,Vector3,Group},model));
+   console.log('authored-action-controller:',runActionControllerCases({Player,SelfAvatar,CharacterActionPose,Vector3},model));
+  }
  }
  console.table(results);
  console.log('character-motion: PASS - source-pose oracle and authored gaits for',results.length,'avatars');

@@ -132,6 +132,7 @@ export class FishingRod {
 		this.bail = 0; // 0 closed .. 1 open
 		this.bailTarget = 0;
 		this.crankRate = 0; // crank turns / s (smoothed)
+		this.leftGripBlend = 0; // support rear grip unless actively working the reel
 		this.lineFill = 1; // line left on the spool (1 = full)
 		this._lastOut = 0;
 
@@ -293,7 +294,7 @@ export class FishingRod {
 	}
 
 	gripTargets( right, left ) {
-		rodGripTargets( this.rodMesh.matrix, this.crank, right, left );
+		rodGripTargets( this.rodMesh.matrix, this.crank, right, left, this.leftGripBlend );
 	}
 
 	// ---- actions (from the game)
@@ -364,6 +365,9 @@ export class FishingRod {
 
 		dt = Math.max( 0, Math.min( Number.isFinite(dt) ? dt : 0, 0.1 ) );
 		this.t += dt;
+		const reeling=this.state==='retrieving'||this.state==='fighting';
+		this.leftGripBlend += ((reeling?1:0)-this.leftGripBlend)*(1-Math.exp(-12*dt));
+		if(Math.abs(this.leftGripBlend-(reeling?1:0))<.001)this.leftGripBlend=reeling?1:0;
 		const cam = this.camera;
 		const eye = this.eyeOf ? this.eyeOf( _eyeV ) : cam.position;
 		const tipOld = _tipOld.copy( this.tip );

@@ -1,37 +1,43 @@
-export function runPresentationPoseCases({CharacterActionPose,Vector3},model) {
+export function runPresentationPoseCases({CharacterActionPose,Vector3,playLocomotion},model) {
  let checks=0;const check=(v,s)=>{checks++;if(!v)throw Error(s);};
- const action=new CharacterActionPose(model);
- const saved={position:model.group.position.clone(),quaternion:model.group.quaternion.clone(),yaw:model.group.userData.bodyYaw};
- const originalModifier=model.poseModifier;
- model.poseModifier=()=>action.apply();
+ const saved={position:model.group.position.clone(),quaternion:model.group.quaternion.clone(),yaw:model.group.userData.bodyYaw,modifier:model.poseModifier};
+ model.layers=[];model.play('idle_neutral_01',{fade:0});model.update(0);
+ const action=new CharacterActionPose(model);model.poseModifier=()=>action.apply();
  const p={mode:'swim',grounded:false,position:new Vector3(8,-.062,-3),velocity:new Vector3(),floating:true,pitch:0};
- const point=name=>{
-  const i=model.gltf.nodes.findIndex(n=>n.name===name);
-  return new Vector3().fromArray(model.world,i*16+12).applyMatrix4(model.group.matrixWorld);
+ const point=name=>{const i=model.gltf.nodes.findIndex(n=>n.name===name);return new Vector3().fromArray(model.world,i*16+12).applyMatrix4(model.group.matrixWorld);};
+ const K={idle:'idle_neutral_01',walk:'walk_neutral_01'};
+ const tick=(speed)=>{
+  action.update(1/60,p,speed);
+  if(!action.select())playLocomotion(model,K,speed);
+  model.group.rotation.set(0,0,0);model.group.userData.bodyYaw=0;model.group.position.copy(p.position);
+  model.update(1/60);action.place(p);model.group.updateMatrixWorld(true);
  };
- for(const speed of [0,1.5]){
-  for(let f=0;f<120;f++){
-   action.update(1/60,p,speed);model.group.rotation.set(0,.7,0);model.group.userData.bodyYaw=.7;
-   model.group.position.copy(p.position);model.update(1/60);action.place(p);
-   const eye=point('Bip01 LEye').add(point('Bip01 REye')).multiplyScalar(.5);
-   check(Math.abs(eye.y-(p.position.y+.162))<1e-5,'swimmer eyes follow controller, not feet');
-   check(Math.hypot(eye.x-p.position.x,eye.z-p.position.z)<1e-5,'swimmer head does not orbit controller while leaning');
-   check(point('Bip01 L Foot').y<-.15&&point('Bip01 R Foot').y<-.15,'feet stay below surface');
-   check(model.jointData.every(Number.isFinite),'swim pose matrices finite');
-  }
+ for(let i=0;i<60;i++)tick(1.5);
+ let minZ=Infinity,maxZ=-Infinity;
+ for(let i=0;i<90;i++){
+  tick(1.5);
+  const eye=point('Bip01 LEye').add(point('Bip01 REye')).multiplyScalar(.5);
+  check(Math.abs(eye.y-(p.position.y+.162))<1e-5,'swimmer eyes follow controller');
+  check(Math.hypot(eye.x-p.position.x,eye.z-p.position.z)<1e-5,'swim origin anchored');
+  const hand=point('Bip01 L Hand');minZ=Math.min(minZ,hand.z);maxZ=Math.max(maxZ,hand.z);
+  check(model.jointData.every(Number.isFinite),'authored swim finite');
  }
- p.mode='walk';p.velocity.y=4.6;
- for(let f=0;f<30;f++){action.update(1/60,p,0);model.update(1/60);}
- check(action.state==='jump-rise','rising jump state');
- p.velocity.y=-2;action.update(1/60,p,0);model.update(1/60);
- check(action.state==='jump-fall','falling jump state');
- p.grounded=true;p.velocity.y=0;action.update(1/60,p,0);model.update(1/60);
- check(action.state==='landing','landing state on contact');
- for(let f=0;f<90;f++){action.update(1/60,p,0);model.update(1/60);}
- check(action.state==='grounded'&&action.weight===0,'accepted grounded clips receive no procedural override');
- check(model.jointData.every(Number.isFinite),'jump/landing finite');
- model.poseModifier=originalModifier;model.group.position.copy(saved.position);model.group.quaternion.copy(saved.quaternion);model.group.userData.bodyYaw=saved.yaw;model.group.updateMatrixWorld(true);
- return {checks};
+ check(model.current==='action_swim','full-body swim clip selected');
+ check(maxZ-minZ>.45,'visible stroke excursion, not a near-static corpse pose');
+ for(let i=0;i<180;i++)tick(0);
+ check(model.current==='action_tread','independent treading clip');
+ check(point('Bip01 L Foot').y<-.5&&point('Bip01 R Foot').y<-.5,'treading feet submerged');
+ p.mode='walk';p.position.y=0;p.velocity.y=4.6;
+ for(let i=0;i<12;i++)tick(0);
+ check(model.current==='action_jump_start','authored takeoff selected');
+ p.velocity.y=-2;tick(0);
+ check(model.current==='action_fall','authored fall selected');
+ p.grounded=true;p.velocity.y=0;tick(0);
+ check(model.current==='action_land','authored contact selected');
+ for(let i=0;i<90;i++)tick(0);
+ check(action.state==='grounded'&&model.current==='idle_neutral_01','return to accepted ground clips');
+ model.poseModifier=saved.modifier;model.group.position.copy(saved.position);model.group.quaternion.copy(saved.quaternion);model.group.userData.bodyYaw=saved.yaw;model.group.updateMatrixWorld(true);
+ return {checks,strokeExcursion:maxZ-minZ};
 }
 export function runCastCases({castPower,updateCastMeter}) {
  const make=()=>({classList:{values:new Map(),toggle(k,v){this.values.set(k,v);}},attrs:{},setAttribute(k,v){this.attrs[k]=v;}});

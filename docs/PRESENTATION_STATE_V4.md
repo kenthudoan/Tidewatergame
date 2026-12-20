@@ -1,3 +1,5 @@
+> **Animation quality superseded by v5:** the owner rejected the v4 hands/procedural swim/jump. Boat visibility and cast-input fixes remain. See `docs/ANIMATION_V5.md` for authored clips and revised grasp.
+
 # Boat cutout, casting presentation and airborne/swim repair
 
 Baseline accepted by owner for walking/running: `1c2702d93a23600df70cccc2588f73351d496254`. Those locomotion clips and controller speeds are retained.

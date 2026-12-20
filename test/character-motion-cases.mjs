@@ -42,20 +42,21 @@ export function runCharacterMotionCases(api, gltf, label) {
 
  m.layers=[];m.play('idle_neutral_01',{fade:0});m.update(0);
  const hands=new FishingHands(m),frame=new FishingPose(),matrix=new Matrix4();
- const rod={rodMesh:{matrix},crank:0,gripTargets(r,l){rodGripTargets(matrix,this.crank,r,l);}};
+ const rod={rodMesh:{matrix},crank:0,leftGripBlend:0,gripTargets(r,l){rodGripTargets(matrix,this.crank,r,l,this.leftGripBlend);}};
  hands.rod=rod;hands.weight=1;m.poseModifier=()=>hands.apply();
- let maxGripError=0;
+ let maxGripError=0,maxWristDegrees=0;
  const states=[
-  ['idle',0.46,[0.15,-0.05,-0.45]],
-  ['windup',2,[0.22,-0.08,-0.2]],
-  ['follow',0.24,[0.17,-0.1,-0.56]],
-  ['fighting',0.9,[0.14,-0.03,-0.43]]
+  ['idle',0.46,[0.15,-0.05,-0.45],0],
+  ['windup',1.3,[0.20,-0.03,-0.50],0],
+  ['follow',0.24,[0.17,-0.1,-0.56],0],
+  ['fighting',0.9,[0.14,-0.03,-0.43],1]
  ];
  const right=new Vector3(),left=new Vector3(),actual=new Vector3(),bone=new Matrix4();
- for(const [state,elev,hand] of states){
+ for(const [state,elev,hand,reelBlend] of states){
   for(let f=0;f<120;f++){
    const player={position:new Vector3(3,0,-7),mode:'walk',yaw:f/120*6,pitch:Math.sin(f/40)*0.65,viewMode:f%2?'third':'first'};
    frame.compose(matrix,player,{hand:new Vector3(...hand)},elev,0.15,1/60);rod.crank=f*0.15;
+   rod.leftGripBlend+=(reelBlend-rod.leftGripBlend)*(1-Math.exp(-12/60));
    m.group.position.set(player.position.x,-bounds.minY*scale,player.position.z);
    m.group.rotation.y=frame.bodyYaw;m.group.updateMatrixWorld(true);m.update(1/60);
    rod.gripTargets(right,left);
@@ -64,6 +65,10 @@ export function runCharacterMotionCases(api, gltf, label) {
     actual.copy(arm.palm).applyMatrix4(bone).applyMatrix4(m.group.matrixWorld);
     const error=actual.distanceTo(arm.side==='R'?right:left);
     maxGripError=Math.max(maxGripError,error);
+    maxWristDegrees=Math.max(maxWristDegrees,arm.ik.wristError*180/Math.PI);
+    if(state==='idle'||state==='follow')check(m.world[arm.ik.lower*16+13]<m.world[arm.ik.upper*16+13]+.1,'elbow must not rise across the face during a normal hold');
+    check(arm.ik.wristError<1.85,'bounded wrist; no 140–180 degree inversion');
+    check(Math.abs(arm.ik.forearmTwist)<=1.651,'forearm twist budget');
     check(error<0.025,'palm remains on '+arm.side+' grip during '+state+' ('+error.toFixed(4)+'m)');
    }
    check(m.jointData.every(Number.isFinite),'finite IK skin matrices');
@@ -79,5 +84,5 @@ export function runCharacterMotionCases(api, gltf, label) {
   rodGripTargets(new Matrix4(),theta,cr,cl);
   check(Math.abs(Math.hypot(cl.y-pivot.y,cl.z-pivot.z)-0.052)<1e-8,'crank follows shader circle');
  }
- return {file:label,assertions,armTriangles,maxGripError};
+ return {file:label,assertions,armTriangles,maxGripError,maxWristDegrees};
 }

@@ -155,9 +155,15 @@ export class SelfAvatar {
 		// Grounded locomotion stays unchanged; airborne/swimming get a separate pose layer.
 		// Dedicated swim/jump clips can be added without treating them as a walking cycle.
 		const groundMove=p.mode==='walk'&&p.grounded!==false;
-		this._motion=playLocomotion(m,this.spec.clips,groundMove?speed:0,this._motion,{dt,stopGrace:groundMove?0.08:0});
-		g.userData.motion={clip:this._motion.name,actualSpeed:speed,playbackRate:this._motion.speed,limited:this._motion.limited,version:m.gltf.characterMotionVersion};
-		this._anim=this._motion.layer;
+		const actionLayer=this._actions?.select();
+		if(actionLayer){
+			this._motion=null;this._anim=actionLayer;
+			g.userData.motion={clip:actionLayer.clip.name,actualSpeed:speed,playbackRate:actionLayer.speed,action:true,version:m.gltf.characterMotionVersion};
+		}else{
+			this._motion=playLocomotion(m,this.spec.clips,groundMove?speed:0,this._motion,{dt,stopGrace:groundMove?0.08:0});
+			this._anim=this._motion.layer;
+			g.userData.motion={clip:this._motion.name,actualSpeed:speed,playbackRate:this._motion.speed,limited:this._motion.limited,version:m.gltf.characterMotionVersion};
+		}
 		g.updateMatrixWorld(true);
 		m.update(dt);
 		this._actions?.place(p);
