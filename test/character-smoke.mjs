@@ -44,7 +44,7 @@ ground.castShadow = true;
 scene.add( ground );
 
 const buf = readFileSync( file );
-const gltf = parseGLB( buf.buffer.slice( buf.byteOffset, buf.byteOffset + buf.byteLength ) );
+const gltf = parseGLB( buf.buffer.slice( buf.byteOffset, buf.byteOffset + buf.byteLength ), { character: file } );
 const model = await SkinnedModel.create( gltf );
 model.group.rotation.y = YAW;
 scene.add( model.group );
