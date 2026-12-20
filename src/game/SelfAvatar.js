@@ -140,9 +140,10 @@ export class SelfAvatar {
 		if(holding && rod.fishingPose.bodyYaw!==null){g.rotation.y=rod.fishingPose.bodyYaw;this._facing=g.rotation.y;}
 		else {
 			// Releasing a backward/sideways key must not spin the body 180 degrees.
-			if(this._facing===null)this._facing=p.yaw+Math.PI;
+			const firstFacing=this._facing===null;
+			if(firstFacing)this._facing=p.yaw+Math.PI;
 			if(speed>0.12)this._facing=Math.atan2(dx,dz);
-			g.rotation.y=turnToward(g.rotation.y,this._facing,dt,5);
+			g.rotation.y=firstFacing?this._facing:turnToward(g.rotation.y,this._facing,dt,5);
 		}
 		// Do not keep walking in mid-air or when the controller is in swimming mode.
 		// Dedicated swim/jump clips can be added without treating them as a walking cycle.

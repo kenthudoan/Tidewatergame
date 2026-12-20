@@ -62,6 +62,8 @@ export function neutralRotations(g) {
  const s=a.samplers[c.sampler];if(s.interpolation==='CUBICSPLINE')throw Error('Cubic calibration unsupported');
  result.set(g.json.nodes[c.target.node].name,Array.from(g.read(s.output).slice(0,4)));}return result;
 }
+// Historical diagnostic only: idle-only calibration is NOT valid for every clip.
+// Production and offline exports must use prepareRocketboxMotion version 3.
 export function retargetLegacy(g, reference) {
  if(g.json.asset.extras?.tidewaterMotionVersion>=2)return false;
  const base=neutralRotations(g),correct=neutralRotations(reference),corrections=new Map();
